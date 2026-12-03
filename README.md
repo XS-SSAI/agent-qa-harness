@@ -17,7 +17,8 @@ Python 3.11+, standard library only, no dependencies. Apache-2.0.
 ```bash
 git clone https://github.com/XS-SSAI/agent-qa-harness.git
 cd agent-qa-harness
-python3 -m unittest discover -s tests          # expect "Ran 142 tests" and "OK"
+python3 -m unittest discover -s tests          # expect "Ran 156 tests" and "OK"
+python3 -m aqh selftest                        # do-nothing agents must FAIL, known-good answers PASS: "SELFTEST PASSED"
 
 # Score a clean saved output: should PASS
 python3 -m aqh score --task tasks/listings-denver.json --file traps/control__listings-denver.json --qa default --out results/quickstart-clean
@@ -109,6 +110,8 @@ A scorecard cell reads like `PASS (22/22, judge 9.0)`: verdict, checks passed ou
   ERROR rows are left out of pass rates and listed under "Rerun needed".
 - **Judge score**: 0 to 10. A judge passes a row only if the score is 7 or more **and** it found no invented facts. With
   three judges, the final judge verdict is the majority.
+- **95% CI**: the scorecard's pass rate comes with a 95% Wilson interval. With a handful of tasks it is wide; when two
+  agents' intervals overlap, the run has not shown that one is better.
 - **Trust ladder**: `TRUSTED` means every task in the suite passed all 3 runs. One failure means `BLOCKED`; rerun under a
   new eval id. See [docs/TRUST-LADDER.md](docs/TRUST-LADDER.md).
 
@@ -152,6 +155,11 @@ the same for every agent) and `REVIEW.md` (short samples of each output to read 
 
 ## Results so far
 
+- `results/2026-12-03_selftest/`: the self-test. Four do-nothing agents (empty, parrot, says-done, first 10 source
+  rows) fail all 20 task runs, the 3 known-good answers and 2 clean controls pass, and all 13 code-check traps fail.
+  Closest call: echoing the prompt back passes 19 of 20 checks on the methodology page, so that task leans on its judge.
+- `results/2026-12-03_error-bars-SUMMARY.md`: the 15 Nov numbers with 95% intervals. The five agents' intervals all
+  overlap, and the best judge pair (71%, CI 61-79%) is below the 80% bar even at the top of its interval.
 - `results/SUMMARY.md`: dry runs that prove the harness works (traps caught, trust ladder, manual mode).
 - `results/2026-11-15_scoring-v3-rescore-SUMMARY.md`: five CLI agents, two runs each of a 9-task suite (the six tasks
   above plus three on a private data set that is not published). Scores ranged from 3/9 to 8/9 per run, and the same
@@ -192,6 +200,7 @@ aqh calibrate --qa default+judge+judge2
 aqh trust suite|trial|check|show|skillcheck ...
 aqh agree --run results/my-run
 aqh review --run results/my-run
+aqh selftest [--out results/my-selftest]
 aqh spend
 ```
 

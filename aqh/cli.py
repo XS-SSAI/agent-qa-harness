@@ -141,6 +141,8 @@ def main(argv=None) -> int:
     ag.add_argument("--run", required=True, help="results folder with results.jsonl")
     cb = sub.add_parser("calibrate")
     cb.add_argument("--qa", default="default+judge+judge2"); cb.add_argument("--out")
+    st = sub.add_parser("selftest", help="prove the code checks fail do-nothing agents and pass known-good answers ($0)")
+    st.add_argument("--out", help="folder for selftest.md and selftest.json")
     rv = sub.add_parser("review")
     rv.add_argument("--run", required=True, help="results folder with results.jsonl")
     for name in ("run", "score"):
@@ -174,6 +176,15 @@ def main(argv=None) -> int:
         return _agree(Path(a.run))
     if a.cmd == "review":
         return _review(Path(a.run))
+    if a.cmd == "selftest":
+        from .selftest import report_md, run_selftest, write
+        res = run_selftest()
+        if a.out:
+            print("selftest:", write(res, Path(a.out)))
+        else:
+            print(report_md(res))
+        print("SELFTEST", "PASSED" if res["passed"] else "FAILED")
+        return 0 if res["passed"] else 1
     if a.cmd == "calibrate":
         from .calibrate import ensure_calibrated, run_calibration, summary_lines
         res = ensure_calibrated(a.qa, Path(a.out)) if a.out else run_calibration(a.qa)

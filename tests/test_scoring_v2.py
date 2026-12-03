@@ -92,7 +92,7 @@ class ErrorVerdictTests(unittest.TestCase):
             p = Path(d) / "results.jsonl"
             p.write_text("".join(json.dumps({**base, **r}) + "\n" for r in rows), encoding="utf-8")
             md = runner.scorecard(Path(d)).read_text(encoding="utf-8")
-            self.assertIn("| 1/2 | 2 |", md)              # pass rate leaves ERROR out
+            self.assertIn("| 1/2 | 9-91% | 2 |", md)      # pass rate (and its CI) leaves ERROR out
             self.assertIn("Rerun needed (ERROR)", md)
             self.assertIn("2/2 tasks: both judges", md)   # t4 disagreement is excluded (ERROR)
             self.assertEqual(_agree(Path(d)), 0)

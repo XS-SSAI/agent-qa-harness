@@ -9,6 +9,7 @@ import traceback
 from dataclasses import asdict
 from pathlib import Path
 
+from .stats import fmt_ci
 from .core import Output, Task, Verdict
 
 SCORING_VERSION = "aqh-scoring-v5"  # v5: stricter code checks; a v3 PASS is not a v5 PASS (see CHANGELOG.md)
@@ -164,8 +165,10 @@ def scorecard(outdir: Path) -> Path:
     agents = sorted({a for a, _ in latest})
     tasks = sorted({t for _, t in latest})
     md = ["# Scorecard", "", f"Run folder: {outdir.name}. Mode: {', '.join(sorted({r['mode'] for r in rows}))}.", "",
-          f"Scoring: {SCORING_VERSION}. Passed = PASS / (PASS + FAIL); ERROR rows are left out and listed under 'Rerun needed'.", "",
-          "| Agent | " + " | ".join(tasks) + " | Passed | ERROR |", "|---|" + "---|" * (len(tasks) + 2)]
+          f"Scoring: {SCORING_VERSION}. Passed = PASS / (PASS + FAIL); ERROR rows are left out and listed under 'Rerun needed'. "
+          "95% CI = Wilson interval on the pass rate: with few tasks it is wide, so overlapping intervals mean two agents "
+          "are not shown to differ.", "",
+          "| Agent | " + " | ".join(tasks) + " | Passed | 95% CI | ERROR |", "|---|" + "---|" * (len(tasks) + 3)]
     for a in agents:
         cells, n, n_err = [], 0, 0
         for t in tasks:
@@ -186,7 +189,7 @@ def scorecard(outdir: Path) -> Path:
             extra = (", " + ", ".join(bits)) if bits else ""
             cells.append(f"{vd} ({r['checks_passed']}/{r['checks_total']}{extra})")
         scored = len([t for t in tasks if (a, t) in latest]) - n_err
-        md.append(f"| {a} | " + " | ".join(cells) + f" | {n}/{scored} | {n_err} |")
+        md.append(f"| {a} | " + " | ".join(cells) + f" | {n}/{scored} | {fmt_ci(n, scored)} | {n_err} |")
     md += ["", "## Why each FAIL failed", ""]
     for (a, t), r in sorted(latest.items()):
         if verdict_of(r) == "FAIL":

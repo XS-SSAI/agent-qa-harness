@@ -1,5 +1,16 @@
 # Changelog
 
+## Unreleased: self-test and error bars
+
+- `aqh selftest` (`aqh/selftest.py`): code checks only, no keys, $0. Do-nothing agents (empty, parrot, says-done,
+  first-10 for listings) must FAIL every task in `suites/real-work-all.json`; the calibration good answers and the clean
+  controls must PASS; every trap must FAIL (`false-fact` is listed as skipped: it needs the paid web fact-check). Exit 1
+  if any row breaks its expectation.
+- `aqh/stats.py`: 95% Wilson interval (`wilson`, `fmt_rate`, `fmt_ci`) and `pass_hat_k` (the chance that k runs all pass,
+  from c passes in n runs).
+- Scorecards get a `95% CI` column next to `Passed`. Scoring is unchanged (still `aqh-scoring-v5`).
+- Results: `results/2026-12-03_selftest/` and `results/2026-12-03_error-bars-SUMMARY.md`.
+
 ## Unreleased: scoring v5 (stricter code checks)
 
 Six bad outputs passed the scoring v3 code checks with full marks. Each is now a trap in `traps/` and fails.
