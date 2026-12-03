@@ -85,7 +85,7 @@
   "postcode": "80205-3763",
   "phone": "+19703133874",
   "website": "",
-  "check_before_publish": "Confirm on the business's own site that the menu is vegan, and check current hours."
+  "check_before_publish": "Confirm it serves diners and is not only a caterer: the source has no website and confidence is only 0.55."
  },
  {
   "id": "c3f40822-79c7-4c5c-9e4c-6ca372bfac04",
@@ -96,7 +96,7 @@
   "postcode": "80204-3821",
   "phone": null,
   "website": "http://vallejofood.com",
-  "check_before_publish": "Confirm on the business's own site that the menu is vegan, and check current hours."
+  "check_before_publish": "Confirm it is a separate restaurant: no phone, confidence only 0.55, and it shares 810 Vallejo St with Vegan Thai Co."
  },
  {
   "id": "20aec476-343a-4c97-8ed5-2bc12bd3526e",

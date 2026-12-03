@@ -139,6 +139,10 @@ Two niches, three task types each, on public Overture Maps data (attribution in 
 | `suites/wedding-v1.json` | wedding-venue listings, city page and methodology page (Denver) |
 | `suites/real-work-all.json` | all six |
 
+`data/overture/reference_*_top10.json` are editorial inputs for the city-page tasks (built by
+`tools/make_reference.py` with a 0.7 confidence floor), not answer keys for the listings tasks, which are scored against
+their own stated rule.
+
 Two tasks are **held out** (`methodology-page`, `city-page-wedding-denver`): their checks are frozen and normal runs skip
 them. Add `--include-heldout` only for a final scoring run; it calibrates the judges first (`calibration/`) and stops if
 a judge passes a known-bad answer or fails a known-good one.

@@ -10,7 +10,7 @@ A v3 PASS is not a v5 PASS: `SCORING_VERSION` is `aqh-scoring-v5`, so a saved ca
 2. **Open means open** (`listings_open_only`). A source record with no `operating_status` is unknown, not open.
 3. **Selection rule** (`expect.selection`: `listings_required_present`, `listings_no_duplicates`,
    `listings_selection_rule`). The task says which records to prefer; the check now holds the output to it. A skipped
-   record that ranks above a kept one fails. Tied records are interchangeable, so the four vegetarian places tied for
+   record that ranks above a kept one fails. Tied records are interchangeable, so the seven vegetarian places tied for
    the last Denver slot are all correct. Declared in the four listings tasks.
 4. **City pages** (`expect.named_items_strict`, `expect.values_grounded`). Every verified listing needs its `###`
    heading (`named_items_complete`); a place added under a deeper heading or a bold line is checked like a heading
@@ -23,12 +23,17 @@ A v3 PASS is not a v5 PASS: `SCORING_VERSION` is `aqh-scoring-v5`, so a saved ca
    Each adapter now keeps only its own provider key (`env_keep`); `AQH_AGENT_ENV_ALLOW=NAME,NAME` allows more for a run.
 7. **`control__listings-denver.json` replaced.** The old control was the reference top 10, which drops places under
    0.7 confidence. The listings task has no such threshold, so that list skipped two vegan places for vegetarian
-   ones and fails the selection rule. The new control follows the task as written.
+   ones and fails the selection rule. The new control follows the task as written. It keeps the two 0.55-confidence
+   vegan places (Sos Catering, The Hood Chefs Hide-away) because the rule ranks them first, and its
+   `check_before_publish` names the doubt on each. The task's stated rule can rank a weak record above a more useful
+   one; a confidence floor would need a new task version, not an edit to this prompt.
 8. **Timeout test.** A killed child that has not been reaped yet (a zombie) no longer counts as still running; the
    test failed in containers whose init does not reap orphans.
 
-Effect on saved outputs (code checks only, 28 files in `results/` and `calibration/`): one real output changes,
-`deepseek-flash__listings-denver` in the 14 Nov dry run, from PASS to FAIL on the selection rule. No saved city page
+Effect on saved outputs (code checks only, 28 files in `results/` and `calibration/`): one real output changes.
+`deepseek-flash__listings-denver` in the 14 Nov dry run was **v3 PASS, v5 FAIL**: it kept three vegetarian places
+over two eligible vegan ones, against the task's stated rule, which is now enforced. The saved scorecard is left as it
+was scored at the time. No saved city page
 or methodology page changes verdict.
 
 ## 0.3.x: scoring v4 (known-answer trap set)
