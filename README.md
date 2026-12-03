@@ -17,7 +17,7 @@ Python 3.11+, standard library only, no dependencies. Apache-2.0.
 ```bash
 git clone https://github.com/XS-SSAI/agent-qa-harness.git
 cd agent-qa-harness
-python3 -m unittest discover -s tests          # expect "Ran 156 tests" and "OK"
+python3 -m unittest discover -s tests          # expect "Ran 181 tests" and "OK"
 python3 -m aqh selftest                        # do-nothing agents must FAIL, known-good answers PASS: "SELFTEST PASSED"
 
 # Score a clean saved output: should PASS
@@ -153,8 +153,71 @@ a judge passes a known-bad answer or fails a known-good one.
 Every results folder gets `run-config.json` (the locked limits: 900 s, $5 spend cap, 30 turns, no permission bypass,
 the same for every agent) and `REVIEW.md` (short samples of each output to read next to the scorecard).
 
+## Cost per passed task (token-cost module)
+
+What does one finished, checked task cost on each agent or model? `aqh cost` runs agents x tasks x repeats, scores
+every run with the harness's checks, and divides the agent's spend by the runs that PASSED. A cheap model that fails
+half its tasks can cost more per finished task than a dearer one that passes them.
+
+```
+python3 -m aqh cost run --agents deepseek-pro,gemini-flash --yes            # quick: up to 10 tasks x 3 repeats
+python3 -m aqh cost run --agents a,b --mode full --tasks 6 --repeats 5 --yes # full: you set tasks and repeats
+python3 -m aqh cost run --agents a,b --suite my-suite.json --yes             # your own tasks (same suite format)
+python3 -m aqh cost run --agents a,b --task tasks/mine.json --task tasks/other.json --yes
+python3 -m aqh cost report --run results/DIR                                 # rebuild the report, $0
+python3 -m aqh cost prices --models gpt-5-mini,deepseek-v4-pro=deepseek/deepseek-v4-pro   # refresh prices
+```
+
+- **Paid, so it asks first.** `cost run` prints the plan (agents x tasks x repeats) and stops unless you add `--yes`.
+  The spend cap (`AQH_CAP_USD`) still applies. QA defaults to the code checks only, so the checks add no spend; pass
+  `--qa default+judge` to add a judge (its spend is reported apart from the agent's).
+- **Dollars come from token counts.** Each run keeps the provider's own usage under the OpenTelemetry GenAI names
+  (`gen_ai.usage.input_tokens`, `...cache_read.input_tokens`, `...cache_write.input_tokens`, `...output_tokens`,
+  `...reasoning.output_tokens`; input includes cached input and output includes reasoning, as the convention says).
+  Cached input is priced at its own rate and reasoning as output. CLI agents that report only a dollar total (Claude
+  Code, for example) use that total, and the report labels it. Provider-reported dollars (OpenRouter's `usage.cost`)
+  are shown next to the computed ones as a cross-check.
+- **Prices are a dated file.** `prices/prices.json` holds USD per 1M tokens for each model id the harness records,
+  taken from LiteLLM's maintained price list, with its date. Every report prints that date and warns when the prices
+  are more than 30 days old. Model ids are matched exactly (a wrong price is worse than none); a model missing from
+  the file shows as "incomplete" rather than a guess.
+- **Error bars and a winner rule.** Pass rate gets a 95% Wilson interval. Dollars per passed task gets a 95% bootstrap
+  interval that resamples whole tasks. The two cheapest agents are compared on the tasks both ran; a winner is named
+  only when the 95% range of their cost ratio stays below 1 and every task has at least 3 repeats. Otherwise the report
+  says "Not enough runs to call a winner". ERROR rows are left out, as everywhere in the harness.
+- **Quick mode is small on the sample suite.** The default suite has 4 open tasks (6 with `--include-heldout`), so a
+  quick run is 12 runs per agent. Bring your own tasks to reach 10.
+
+Ways to bring the number down, as examples to test with a second run (not part of the module): prompt caching for
+long fixed task material (cached input is priced far lower for most models in the price file), a lower reasoning
+effort, a smaller model on the tasks it already passes, and a tighter output limit. Rerun `cost run` afterwards: a
+saving that lowers the pass rate can raise the cost per passed task.
+
+How this overlaps with existing tools (checked 3 Dec 2026 against each project's own README or docs):
+
+- **LiteLLM** maintains the price list this module reads, and tracks spend per project and user in its gateway. Its
+  Python SDK also has `litellm.agent_eval(tasks, targets, trials=3)`, which runs agents on tasks with success checks
+  and returns usage and costs per attempt; that is the closest overlap. Its README does not mention error bars or a
+  rule for calling a winner (its full docs could not be opened from here).
+- **Langfuse** records usage and cost per LLM call, either sent from the provider's response or worked out from usage
+  and its own model price table, with dashboards by model and over time. Its cost docs do not describe cost per passed
+  task.
+- **Helicone** is an AI gateway and observability platform that tracks cost and latency per request, and publishes an
+  open source price database (300+ models).
+- **promptfoo** has a `cost` assertion: a test fails when the provider-reported cost is above a threshold, or the cost
+  is recorded as a zero-weight metric that can be averaged.
+- **OpenTelemetry** supplies the usage attribute names. The GenAI conventions have moved to their own repository
+  (semantic-conventions-genai), still marked "development", where cache writes are now
+  `gen_ai.usage.cache_write.input_tokens`; this module writes that name and still reads the older one.
+
+What this module adds on top: the quality bar is the harness's own checks, the headline is dollars per *passed* task
+with error bars, and it refuses to name a winner on too few runs. If you already trace with Langfuse or Helicone, keep
+them for live spend; use this for the before-you-choose comparison.
+
 ## Results so far
 
+- `results/2026-12-03_cost-demo-SYNTHETIC/`: what a cost report looks like, made with scripted agents and made-up
+  token counts (no model was called). Not a measurement.
 - `results/2026-12-03_selftest/`: the self-test. Four do-nothing agents (empty, parrot, says-done, first 10 source
   rows) fail all 20 task runs, the 3 known-good answers and 2 clean controls pass, and all 13 code-check traps fail.
   Closest call: echoing the prompt back passes 19 of 20 checks on the methodology page, so that task leans on its judge.
@@ -201,6 +264,9 @@ aqh trust suite|trial|check|show|skillcheck ...
 aqh agree --run results/my-run
 aqh review --run results/my-run
 aqh selftest [--out results/my-selftest]
+aqh cost run --agents a,b [--mode quick|full] [--suite S | --task T ...] [--tasks N] [--repeats R] --yes
+aqh cost report --run results/my-run
+aqh cost prices --models ID=LITELLM_KEY,...
 aqh spend
 ```
 
@@ -211,6 +277,7 @@ Without installing: `python3 -m aqh ...` (Windows: `py -m aqh ...`). Install: `p
 - `aqh/`: contracts, CLI, runner and scorecard, adapters, QA layers, trust ladder, trap set
 - `tasks/`, `suites/`: task specs and fixed suites; `traps/`: synthetic faults that must fail; `calibration/`:
   known-good and known-bad answers for the judges
+- `prices/`: dated model prices for `aqh cost` (USD per 1M tokens, from LiteLLM's price list)
 - `data/`: public input data; `profiles/`: site profiles; `rulebooks/`: gate rules (start from `example.toml`)
 - `results/`: summaries and dry-run scorecards; `docs/`: trust ladder and chat-app notes; `research/`: how the agent
   list was ranked; `tests/`: unit tests
