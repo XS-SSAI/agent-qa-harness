@@ -1,0 +1,18 @@
+{
+ "price_date": "2026-12-03",
+ "unit": "USD per 1M tokens",
+ "source": "made-up demo prices, not real ones",
+ "models": {
+  "cheap-model": {
+   "input": 0.3,
+   "output": 1.2,
+   "cache_read": 0.03
+  },
+  "dear-model": {
+   "input": 3.0,
+   "output": 15.0,
+   "cache_read": 0.3,
+   "cache_write": 3.75
+  }
+ }
+}

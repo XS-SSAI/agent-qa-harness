@@ -18,6 +18,7 @@ import time
 import urllib.error
 import urllib.request
 
+from ..tokens import parse_usage
 from ..core import Output, Task
 from .. import spend
 
@@ -79,15 +80,17 @@ def chat(preset: str, system: str, user: str, max_tokens: int = 4000, temperatur
         tot = u.get("total_tokens") or 0
         if tot and tin and tot - tin > tout:
             tout = tot - tin
-    usd = None
+    usage = parse_usage(u, anthropic=bool(cfg.get("anthropic")))
+    usd, usd_source = None, None
     c = u.get("cost")
     if isinstance(c, (int, float)):
-        usd = float(c)
+        usd, usd_source = float(c), "provider"
     elif isinstance(c, dict) and isinstance(c.get("total_cost"), (int, float)):
-        usd = float(c["total_cost"])
+        usd, usd_source = float(c["total_cost"]), "provider"
     elif cfg.get("price"):
-        usd = (tin * cfg["price"][0] + tout * cfg["price"][1]) / 1e6
-    meta = {"model": cfg["model"], "preset": preset, "family": cfg["family"], "tokens_in": tin, "tokens_out": tout,
+        usd, usd_source = (tin * cfg["price"][0] + tout * cfg["price"][1]) / 1e6, "preset price"
+    meta = {"model": cfg["model"], "model_reported": d.get("model"), "preset": preset, "family": cfg["family"], "tokens_in": tin, "tokens_out": tout,
+            "usage": usage.otel(), "usd_source": usd_source,
             "usd": round(usd or 0.0, 6), "usd_known": usd is not None, "seconds": round(time.time() - t0, 1),
             "citations": d.get("citations") or [x.get("url") for x in d.get("search_results", []) if isinstance(x, dict)]}
     spend.book(cfg["model"], usd or 0.0, tag=tag or preset)

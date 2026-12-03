@@ -12,6 +12,8 @@
   aqh agree --run results/DIR                  two-judge agreement from a saved run
   aqh review --run results/DIR                 rebuild REVIEW.md from a saved run
   aqh calibrate --qa default+judge+judge2 [--out DIR]   judge calibration (known-good/known-bad answers)
+  aqh selftest [--out DIR]                     do-nothing agents must fail, known-good answers pass ($0)
+  aqh cost run|report|prices ...               dollars per passed task with error bars (see aqh cost -h)
 
 Scoring v2: verdicts are PASS, FAIL or ERROR (rerun needed). A suite run with --include-heldout (a final
 run) first calibrates its judges and aborts with exit code 3 if any judge misgrades.
@@ -131,6 +133,9 @@ def main(argv=None) -> int:
     if argv and argv[0] == "trust":
         from . import trust
         return trust.main(argv[1:])
+    if argv and argv[0] == "cost":
+        from . import costbench
+        return costbench.main(argv[1:])
     if argv and argv[0] == "gate":
         from .qa.gate import main as gmain
         return gmain(argv[1:])

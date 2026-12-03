@@ -81,7 +81,7 @@ def run_one(agent, task: Task, qa, mode: str = "owner-run") -> dict:
         "judge_score": judge, "judge2_score": judge2, "judge3_score": judge3, "judge_agree": agree,
         "judge13_agree": agree13, "judge23_agree": agree23, "judge_majority_pass": majority, "judge_passes": jp,
         "judge_votes": v.meta.get("judge_votes"), "reasons": v.reasons,
-        "agent_usd": out.meta.get("usd"),
+        "agent_usd": out.meta.get("usd"), "agent_usd_source": out.meta.get("usd_source"), "usage": out.meta.get("usage"),
         "qa_usd": round(sum(float(m.get("usd") or 0) for m in v.meta.get("layers", {}).values()), 6),
         "seconds": round(time.time() - t0, 1), "output": out.text, "checks": [asdict(c) for c in v.checks], "qa_layers": v.meta.get("layers", {}),
     }

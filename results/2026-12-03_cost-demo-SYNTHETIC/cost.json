@@ -1,0 +1,88 @@
+{
+ "price_file": "demo-prices.json",
+ "price_date": "2026-12-03",
+ "meta": {
+  "agents": 2,
+  "tasks": 3,
+  "repeats": 3,
+  "qa": "default (code checks only)",
+  "mode": "quick",
+  "date": "2026-12-03",
+  "synthetic": true
+ },
+ "call": {
+  "winner": "demo-cheap-flaky",
+  "enough": true,
+  "ratio_ci": [
+   0.09750000000000002,
+   0.19500000000000003
+  ],
+  "text": "Winner: demo-cheap-flaky. demo-cheap-flaky costs $0.0084 per passed task against $0.0720 for demo-dear-steady (88% less on these runs; 95% range of the cost ratio 0.10-0.20, over 3 shared tasks). It passes less often (5/9 against 9/9), so the saving assumes failed runs are retried or checked."
+ },
+ "agents": [
+  {
+   "agent": "demo-cheap-flaky",
+   "model": "cheap-model",
+   "runs": 9,
+   "errors": 0,
+   "passes": 5,
+   "tasks": 3,
+   "min_repeats": 3,
+   "pass_ci": [
+    0.26665129349549305,
+    0.8112214789023355
+   ],
+   "usd_total": 0.04212,
+   "unknown_cost_runs": 0,
+   "usd_per_pass": 0.008424000000000001,
+   "usd_per_pass_ci": [
+    0.007020000000000001,
+    0.014040000000000002
+   ],
+   "cost_source": [
+    "tokens x price file"
+   ],
+   "reported_usd_total": null,
+   "reported_runs": 0,
+   "tokens": {
+    "gen_ai.usage.input_tokens": 81000,
+    "gen_ai.usage.output_tokens": 27000,
+    "gen_ai.usage.cache_read.input_tokens": 54000,
+    "gen_ai.usage.cache_write.input_tokens": 0,
+    "gen_ai.usage.reasoning.output_tokens": 0
+   }
+  },
+  {
+   "agent": "demo-dear-steady",
+   "model": "dear-model",
+   "runs": 9,
+   "errors": 0,
+   "passes": 9,
+   "tasks": 3,
+   "min_repeats": 3,
+   "pass_ci": [
+    0.7008549515804559,
+    1.0
+   ],
+   "usd_total": 0.648,
+   "unknown_cost_runs": 0,
+   "usd_per_pass": 0.072,
+   "usd_per_pass_ci": [
+    0.072,
+    0.072
+   ],
+   "cost_source": [
+    "tokens x price file"
+   ],
+   "reported_usd_total": null,
+   "reported_runs": 0,
+   "tokens": {
+    "gen_ai.usage.input_tokens": 81000,
+    "gen_ai.usage.output_tokens": 27000,
+    "gen_ai.usage.cache_read.input_tokens": 0,
+    "gen_ai.usage.cache_write.input_tokens": 0,
+    "gen_ai.usage.reasoning.output_tokens": 10800
+   }
+  }
+ ]
+}

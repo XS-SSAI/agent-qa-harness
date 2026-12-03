@@ -1,5 +1,22 @@
 # Changelog
 
+## Unreleased: token cost per passed task
+
+- `aqh cost run|report|prices` (`aqh/costbench.py`): agents x tasks x repeats, scored by the harness's checks;
+  the headline is dollars per PASSED task. Quick mode is up to 10 tasks x 3 repeats, full mode takes `--tasks` and
+  `--repeats`; bring your own tasks with `--suite` or `--task`. `cost run` makes paid calls, so it prints the plan and
+  stops unless given `--yes`.
+- `aqh/tokens.py`: provider usage in OpenTelemetry GenAI names (input, cache read, cache write, output, reasoning)
+  from OpenAI-style, Anthropic, DeepSeek and Gemini usage blocks; cost from a dated prices file
+  (`prices/prices.json`, from LiteLLM's price list, 3 Dec 2026), cached input at its own rate, reasoning as output.
+- The model adapter now records that usage, the model id the provider answered with, and where its dollars came
+  from (provider-reported or preset price). Result rows carry `usage` and `agent_usd_source`. Scoring is unchanged
+  (still `aqh-scoring-v5`).
+- Error bars: Wilson interval on pass rate, task-level bootstrap on dollars per pass, and a paired bootstrap of the
+  cost ratio for the winner call (needs the range below 1 and at least 3 repeats per task). The report prints the
+  price date and warns when prices are more than 30 days old.
+- `results/2026-12-03_cost-demo-SYNTHETIC/`: an example report from scripted agents with made-up numbers.
+
 ## Unreleased: self-test and error bars
 
 - `aqh selftest` (`aqh/selftest.py`): code checks only, no keys, $0. Do-nothing agents (empty, parrot, says-done,
