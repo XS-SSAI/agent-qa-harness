@@ -52,6 +52,10 @@
     "xai": [
       "grok",
       "xai"
+    ],
+    "amazon": [
+      "amazon",
+      "ergo"
     ]
   }
 }

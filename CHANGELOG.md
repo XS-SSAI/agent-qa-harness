@@ -2,6 +2,8 @@
 
 ## Unreleased: token cost per passed task
 
+- `ergo` preset: Amazon Ergo 1.0 through OpenRouter (`amazon/ergo-1.0`, $1/$3 per 1M tokens), its own `amazon`
+  family, and a price entry in `prices/prices.json` (LiteLLM has no OpenRouter key for it yet; see the entry's note).
 - `aqh cost run|report|prices` (`aqh/costbench.py`): agents x tasks x repeats, scored by the harness's checks;
   the headline is dollars per PASSED task. Quick mode is up to 10 tasks x 3 repeats, full mode takes `--tasks` and
   `--repeats`; bring your own tasks with `--suite` or `--task`. `cost run` makes paid calls, so it prints the plan and

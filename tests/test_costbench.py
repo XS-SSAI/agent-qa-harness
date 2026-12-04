@@ -123,6 +123,24 @@ class PriceTests(unittest.TestCase):
             self.assertGreater(p["output"], 0, m)
 
 
+    def test_ergo_preset_is_priced_and_has_its_own_family(self):
+        from aqh.adapters.llm_api import PRESETS
+        from aqh.adapters import REGISTRY
+        from aqh import families
+        e = PRESETS["ergo"]
+        self.assertEqual(e["model"], "amazon/ergo-1.0")
+        self.assertIn("openrouter.ai", e["url"])
+        self.assertEqual(e["key"], "OPENROUTER_API_KEY")
+        self.assertIn("ergo", REGISTRY)
+        self.assertEqual(families.family(e["model"]), "amazon")
+        self.assertEqual(e["family"], "amazon")
+        for other in ("deepseek-pro", "gemini-flash", "mimo"):
+            self.assertNotEqual(families.family(PRESETS[other]["model"]), "amazon")
+        p = price_for("amazon/ergo-1.0", load_prices())
+        self.assertEqual((p["input"], p["output"]), e["price"])
+        self.assertEqual(price_for("openrouter/amazon/ergo-1.0", load_prices()), p)
+
+
 class AdapterUsageTests(unittest.TestCase):
     def test_chat_records_otel_usage_and_cost_source(self):
         from aqh.adapters import llm_api
