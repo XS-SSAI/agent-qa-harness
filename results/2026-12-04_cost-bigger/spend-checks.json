@@ -1,0 +1,13 @@
+{
+ "run_cap_usd": 3.0,
+ "night_cap_usd": 15.0,
+ "ledger_start": 0.566719,
+ "ledger_now": 2.317044,
+ "this_run_ledger": 1.750325,
+ "unlogged_this_run_upper_bound": 0.080849,
+ "unlogged_earlier_upper_bound": 0.035,
+ "worst_case_whole_plan": 5.4492,
+ "runs_this_session": 120,
+ "runs_with_agent_error_this_session": 1,
+ "stopped": null
+}

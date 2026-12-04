@@ -1,0 +1,151 @@
+{
+ "price_file": "prices.json",
+ "price_date": "2026-12-03",
+ "meta": {
+  "agents": 4,
+  "tasks": 6,
+  "repeats": 5,
+  "qa": "gate+unconfirmed+grounding",
+  "date": "2026-12-04"
+ },
+ "call": {
+  "winner": "or-deepseek-v4-flash",
+  "enough": true,
+  "ratio_ci": [
+   0.0,
+   0.18158961648684374
+  ],
+  "text": "Winner: or-deepseek-v4-flash. or-deepseek-v4-flash costs $0.0020 per passed task against $0.0184 for gemini-flash (89% less on these runs; 95% range of the cost ratio 0.00-0.18, over 6 shared tasks)."
+ },
+ "agents": [
+  {
+   "agent": "or-deepseek-v4-flash",
+   "model": "deepseek/deepseek-v4-flash",
+   "runs": 30,
+   "errors": 0,
+   "passes": 18,
+   "tasks": 6,
+   "min_repeats": 5,
+   "pass_ci": [
+    0.42320360253322475,
+    0.7540937188319815
+   ],
+   "usd_total": 0.035571,
+   "unknown_cost_runs": 0,
+   "usd_per_pass": 0.001976157,
+   "usd_per_pass_ci": [
+    0.0009649096363636363,
+    0.003846950307692308
+   ],
+   "cost_source": [
+    "tokens x price file"
+   ],
+   "reported_usd_total": 0.072526,
+   "reported_runs": 30,
+   "tokens": {
+    "gen_ai.usage.input_tokens": 238579,
+    "gen_ai.usage.output_tokens": 133315,
+    "gen_ai.usage.cache_read.input_tokens": 137472,
+    "gen_ai.usage.cache_write.input_tokens": 0,
+    "gen_ai.usage.reasoning.output_tokens": 92652
+   }
+  },
+  {
+   "agent": "gemini-flash",
+   "model": "gemini-2.5-flash",
+   "runs": 30,
+   "errors": 0,
+   "passes": 10,
+   "tasks": 6,
+   "min_repeats": 5,
+   "pass_ci": [
+    0.19230498083676134,
+    0.5121994835545616
+   ],
+   "usd_total": 0.184221,
+   "unknown_cost_runs": 0,
+   "usd_per_pass": 0.018422149999999998,
+   "usd_per_pass_ci": [
+    0.0057320999999999995,
+    Infinity
+   ],
+   "cost_source": [
+    "tokens x price file"
+   ],
+   "reported_usd_total": null,
+   "reported_runs": 0,
+   "tokens": {
+    "gen_ai.usage.input_tokens": 286230,
+    "gen_ai.usage.output_tokens": 39341,
+    "gen_ai.usage.cache_read.input_tokens": 0,
+    "gen_ai.usage.cache_write.input_tokens": 0,
+    "gen_ai.usage.reasoning.output_tokens": 0
+   }
+  },
+  {
+   "agent": "ergo",
+   "model": "amazon/ergo-1.0",
+   "runs": 30,
+   "errors": 0,
+   "passes": 30,
+   "tasks": 6,
+   "min_repeats": 5,
+   "pass_ci": [
+    0.8864866068260312,
+    1.0
+   ],
+   "usd_total": 0.947868,
+   "unknown_cost_runs": 0,
+   "usd_per_pass": 0.031595603,
+   "usd_per_pass_ci": [
+    0.025206527725,
+    0.03872167201666667
+   ],
+   "cost_source": [
+    "tokens x price file"
+   ],
+   "reported_usd_total": 0.931409,
+   "reported_runs": 30,
+   "tokens": {
+    "gen_ai.usage.input_tokens": 286719,
+    "gen_ai.usage.output_tokens": 222813,
+    "gen_ai.usage.cache_read.input_tokens": 19328,
+    "gen_ai.usage.cache_write.input_tokens": 45833,
+    "gen_ai.usage.reasoning.output_tokens": 180778
+   }
+  },
+  {
+   "agent": "or-deepseek-v4-pro",
+   "model": "deepseek/deepseek-v4-pro",
+   "runs": 30,
+   "errors": 0,
+   "passes": 28,
+   "tasks": 6,
+   "min_repeats": 5,
+   "pass_ci": [
+    0.7867654163738308,
+    0.9815229762087295
+   ],
+   "usd_total": 0.562758,
+   "unknown_cost_runs": 1,
+   "usd_per_pass": null,
+   "usd_per_pass_ci": [
+    0.015188317361111111,
+    0.025327117657019695
+   ],
+   "cost_source": [
+    "tokens x price file",
+    "unknown"
+   ],
+   "reported_usd_total": 0.562167,
+   "reported_runs": 29,
+   "tokens": {
+    "gen_ai.usage.input_tokens": 224737,
+    "gen_ai.usage.output_tokens": 240330,
+    "gen_ai.usage.cache_read.input_tokens": 0,
+    "gen_ai.usage.cache_write.input_tokens": 0,
+    "gen_ai.usage.reasoning.output_tokens": 208659
+   }
+  }
+ ]
+}

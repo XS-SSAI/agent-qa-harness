@@ -1,0 +1,25 @@
+agent,task,data_label,mode,verdict,checks_passed,checks_total,judge_score,judge2_score,judge_agree,agent_usd,qa_usd,seconds,reasons
+ergo,city-page-denver,public,cost-run,PASS,27,27,,,,0.014926,0.0,28.9,
+ergo,listings-denver,public,cost-run,PASS,16,16,,,,0.024934,0.0,54.8,
+ergo,listings-houston,public,cost-run,PASS,16,16,,,,0.040456,0.0,152.9,
+ergo,listings-las-vegas,public,cost-run,PASS,16,16,,,,0.039135,0.0,41.3,
+ergo,listings-wedding-denver,public,cost-run,PASS,16,16,,,,0.029487,0.0,133.2,
+ergo,methodology-page-wedding,public,cost-run,PASS,20,20,,,,0.019652,0.0,48.4,
+gemini-flash,city-page-denver,public,cost-run,PASS,27,27,,,,0.003041,0.0,2.5,
+gemini-flash,listings-denver,public,cost-run,FAIL,14,16,,,,0.006572,0.0,3.6,"[grounding] listings_fields_match_source: field(s) differ from source (invented or edited): Somebody People.website | [grounding] listings_selection_rule: 8 skipped record(s) rank above a kept one under the task's rule, for example 'Meta Burger' ranks above 'The Squeaky Bean'"
+gemini-flash,listings-houston,public,cost-run,FAIL,14,16,,,,0.00955,0.0,4.0,"[grounding] listings_from_source: 1 id(s) not in the source data: ['0df4e90e7-1503-478a-8361-502637430815'] | [grounding] listings_selection_rule: 12 skipped record(s) rank above a kept one under the task's rule, for example 'Freshii' ranks above 'Korny Vibes'"
+gemini-flash,listings-las-vegas,public,cost-run,FAIL,15,16,,,,0.008884,0.0,3.6,"[grounding] listings_selection_rule: 7 skipped record(s) rank above a kept one under the task's rule, for example 'Vegas Vegan Eatery' ranks above 'Prone To Plants'"
+gemini-flash,listings-wedding-denver,public,cost-run,FAIL,15,16,,,,0.007274,0.0,3.6,"[grounding] listings_selection_rule: 4 skipped record(s) rank above a kept one under the task's rule, for example 'Urban Space Unlimited' ranks above 'Space 2435'"
+gemini-flash,methodology-page-wedding,public,cost-run,PASS,20,20,,,,0.001506,0.0,1.9,
+or-deepseek-v4-flash,city-page-denver,public,cost-run,PASS,27,27,,,,0.000215,0.0,12.1,
+or-deepseek-v4-flash,listings-denver,public,cost-run,PASS,16,16,,,,0.003873,0.0,28.7,
+or-deepseek-v4-flash,listings-houston,public,cost-run,PASS,16,16,,,,0.006989,0.0,179.6,
+or-deepseek-v4-flash,listings-las-vegas,public,cost-run,PASS,16,16,,,,0.007378,0.0,116.3,
+or-deepseek-v4-flash,listings-wedding-denver,public,cost-run,FAIL,15,16,,,,0.000399,0.0,13.1,"[grounding] listings_selection_rule: 6 skipped record(s) rank above a kept one under the task's rule, for example 'Evolution Tattoo Denver' ranks above 'Luna Park Events'"
+or-deepseek-v4-flash,methodology-page-wedding,public,cost-run,PASS,20,20,,,,0.000305,0.0,15.9,
+or-deepseek-v4-pro,city-page-denver,public,cost-run,PASS,27,27,,,,0.01202,0.0,58.2,
+or-deepseek-v4-pro,listings-denver,public,cost-run,PASS,16,16,,,,0.021193,0.0,91.5,
+or-deepseek-v4-pro,listings-houston,public,cost-run,PASS,16,16,,,,0.030914,0.0,83.6,
+or-deepseek-v4-pro,listings-las-vegas,public,cost-run,PASS,16,16,,,,0.022505,0.0,41.5,
+or-deepseek-v4-pro,listings-wedding-denver,public,cost-run,PASS,16,16,,,,0.017935,0.0,41.7,
+or-deepseek-v4-pro,methodology-page-wedding,public,cost-run,PASS,20,20,,,,0.013848,0.0,71.8,
