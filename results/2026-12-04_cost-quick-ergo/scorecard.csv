@@ -1,0 +1,5 @@
+agent,task,data_label,mode,verdict,checks_passed,checks_total,judge_score,judge2_score,judge_agree,agent_usd,qa_usd,seconds,reasons
+ergo,city-page-denver,public,cost-run,PASS,27,27,,,,0.023311,0.0,14.9,
+ergo,listings-denver,public,cost-run,FAIL,15,16,,,,0.026701,0.0,78.0,"[grounding] listings_fields_match_source: field(s) differ from source (invented or edited): City O' City.name, City O' City.address, City O' City.postcode, City O' City.phone, City O' City.website"
+ergo,listings-wedding-denver,public,cost-run,PASS,16,16,,,,0.028374,0.0,37.7,
+ergo,methodology-page-wedding,public,cost-run,PASS,20,20,,,,0.016736,0.0,13.2,

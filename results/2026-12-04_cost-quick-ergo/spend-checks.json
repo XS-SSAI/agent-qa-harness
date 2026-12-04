@@ -1,0 +1,14 @@
+{
+ "hard_stop_usd": 15.0,
+ "checks": [
+  {
+   "model": "ergo",
+   "or_model": "amazon/ergo-1.0",
+   "ledger_before": 0.231567,
+   "unlogged_earlier_upper_bound": 0.035,
+   "worst_case": 0.628899,
+   "ledger_after": 0.566719,
+   "runs_with_agent_error": 0
+  }
+ ]
+}
