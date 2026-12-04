@@ -1,0 +1,26 @@
+{
+ "hard_stop_usd": 15.0,
+ "checks": [
+  {
+   "model": "or-deepseek-v4-flash",
+   "or_model": "deepseek/deepseek-v4-flash",
+   "spent_before": 0.085204,
+   "worst_case": 0.039321,
+   "spent_after": 0.085204
+  },
+  {
+   "model": "or-deepseek-v4-pro",
+   "or_model": "deepseek/deepseek-v4-pro",
+   "spent_before": 0.085204,
+   "worst_case": 0.335609,
+   "spent_after": 0.176234
+  },
+  {
+   "model": "or-gemini-2.5-flash",
+   "or_model": "google/gemini-2.5-flash",
+   "spent_before": 0.176234,
+   "worst_case": 0.49587,
+   "spent_after": 0.176234
+  }
+ ]
+}

@@ -1,0 +1,12 @@
+{
+ "hard_stop_usd": 15.0,
+ "checks": [
+  {
+   "model": "gemini-flash",
+   "or_model": "gemini-2.5-flash (Google API)",
+   "spent_before": 0.180734,
+   "worst_case": 0.49587,
+   "spent_after": 0.231567
+  }
+ ]
+}
