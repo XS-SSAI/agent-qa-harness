@@ -46,8 +46,8 @@ Paired cost-per-pass ratios (bootstrap over the 6 shared tasks, 95% range; price
 
 Listings failures are mostly the selection rule (skipping records that rank above a kept one); Gemini also had 3 runs
 with fields that differ from the source, one duplicate id and one id not in the source; Flash one id not in the source.
-Pro's two non-listings-style fails: one city page with a heading not in the verified list and two listings without a
-heading; one capped run (above).
+Pro's 2 fails: one city page with a heading not in the verified list and 2 listings left without a heading, and the
+capped listings-houston run (above).
 
 ## How to read it
 
