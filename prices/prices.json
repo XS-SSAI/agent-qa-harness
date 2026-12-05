@@ -76,6 +76,14 @@
    "input": 1.0,
    "output": 1.0,
    "litellm_key": "perplexity/sonar"
+  },
+  "amazon/ergo-1.0": {
+   "input": 1.0,
+   "output": 3.0,
+   "cache_read": 0.03,
+   "cache_write": 1.25,
+   "litellm_key": "global.amazon.ergo-1.0",
+   "note": "OpenRouter id. LiteLLM has no openrouter/ key for Ergo yet. Input/output $1/$3 per 1M: OpenRouter's /api/v1/models listing (read 4 Dec 2026), same as LiteLLM's Bedrock global.amazon.ergo-1.0. Cache rates are the Bedrock ones from LiteLLM; OpenRouter's cache rates not checked. OpenRouter's billed usage.cost is recorded per run as well."
   }
  }
 }

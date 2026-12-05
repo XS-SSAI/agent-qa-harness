@@ -1,0 +1,13 @@
+agent,task,data_label,mode,verdict,checks_passed,checks_total,judge_score,judge2_score,judge_agree,agent_usd,qa_usd,seconds,reasons
+gemini-flash,city-page-denver,public,cost-run,PASS,27,27,,,,0.002996,0.0,2.5,
+gemini-flash,listings-denver,public,cost-run,FAIL,14,16,,,,0.006612,0.0,3.8,"[grounding] listings_fields_match_source: field(s) differ from source (invented or edited): Somebody People.website | [grounding] listings_selection_rule: 1 skipped record(s) rank above a kept one under the task's rule, for example 'Sweetgreen' ranks above 'Somebody People'"
+gemini-flash,listings-wedding-denver,public,cost-run,FAIL,15,16,,,,0.007459,0.0,3.6,"[grounding] listings_selection_rule: 4 skipped record(s) rank above a kept one under the task's rule, for example 'Urban Space Unlimited' ranks above 'Space 2435'"
+gemini-flash,methodology-page-wedding,public,cost-run,PASS,20,20,,,,0.001433,0.0,1.8,
+or-deepseek-v4-flash,city-page-denver,public,cost-run,FAIL,26,27,,,,0.002504,0.0,11.5,[grounding] named_items_allowed: headings not in the verified list (invented?): Vegan restaurants in Denver
+or-deepseek-v4-flash,listings-denver,public,cost-run,FAIL,15,16,,,,0.000379,0.0,7.2,"[grounding] listings_selection_rule: 1 skipped record(s) rank above a kept one under the task's rule, for example 'Sweetgreen' ranks above ""City O' City"""
+or-deepseek-v4-flash,listings-wedding-denver,public,cost-run,PASS,16,16,,,,0.004022,0.0,21.3,
+or-deepseek-v4-flash,methodology-page-wedding,public,cost-run,PASS,20,20,,,,0.000193,0.0,4.5,
+or-deepseek-v4-pro,city-page-denver,public,cost-run,PASS,27,27,,,,0.0059,0.0,32.5,
+or-deepseek-v4-pro,listings-denver,public,cost-run,PASS,16,16,,,,0.015504,0.0,99.8,
+or-deepseek-v4-pro,listings-wedding-denver,public,cost-run,PASS,16,16,,,,0.016241,0.0,40.0,
+or-deepseek-v4-pro,methodology-page-wedding,public,cost-run,FAIL,19,20,,,,0.008165,0.0,51.7,"[gate] reader_check_line: missing ""Human-reader check:"" line"

@@ -3,6 +3,7 @@
 Presets (name -> endpoint, model, key env, USD per 1M tokens in/out for the spend ledger):
   deepseek-flash, deepseek-pro        DeepSeek native API
   mimo, mimo-pro                       Xiaomi MiMo through OpenRouter
+  ergo                                 Amazon Ergo 1.0 through OpenRouter (amazon/ergo-1.0)
   gemini-flash                         Google Gemini 2.5 Flash (OpenAI-compatible endpoint; judge3 in scoring v3)
   sonar                                Perplexity (web-grounded)
   chatgpt-api                          OpenAI API (ChatGPT models)      - for the owner to run; not run in dry runs
@@ -28,6 +29,7 @@ PRESETS = {
     "mimo": dict(url="https://openrouter.ai/api/v1/chat/completions", model="xiaomi/mimo-v2.6-flash", key="OPENROUTER_API_KEY", price=(0.14, 0.28), family="mimo"),
     "mimo-pro": dict(url="https://openrouter.ai/api/v1/chat/completions", model="xiaomi/mimo-v2.6-pro", key="OPENROUTER_API_KEY", price=(0.435, 0.87), family="mimo"),
     # Scoring v3 judge3: Google family (cross-family to MiMo and DeepSeek). Gemini bills thinking tokens as output.
+    "ergo": dict(url="https://openrouter.ai/api/v1/chat/completions", model="amazon/ergo-1.0", key="OPENROUTER_API_KEY", price=(1.0, 3.0), family="amazon"),
     "gemini-flash": dict(url="https://generativelanguage.googleapis.com/v1beta/openai/chat/completions", model="gemini-2.5-flash", key="GEMINI_API_KEY", price=(0.30, 2.50), family="google"),  # default thinking: reasoning_effort=low misgraded calibration (2 of 18)
     "sonar": dict(url="https://api.perplexity.ai/chat/completions", model="sonar", key="PERPLEXITY_API_KEY", price=(1.0, 1.0), family="perplexity"),
     "chatgpt-api": dict(url="https://api.openai.com/v1/chat/completions", model=os.environ.get("AQH_OPENAI_MODEL", "gpt-5-mini"), key="OPENAI_API_KEY", price=None, family="openai"),

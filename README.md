@@ -161,6 +161,7 @@ half its tasks can cost more per finished task than a dearer one that passes the
 
 ```
 python3 -m aqh cost run --agents deepseek-pro,gemini-flash --yes            # quick: up to 10 tasks x 3 repeats
+python3 -m aqh cost run --agents ergo --yes                                 # Amazon Ergo 1.0 via OpenRouter
 python3 -m aqh cost run --agents a,b --mode full --tasks 6 --repeats 5 --yes # full: you set tasks and repeats
 python3 -m aqh cost run --agents a,b --suite my-suite.json --yes             # your own tasks (same suite format)
 python3 -m aqh cost run --agents a,b --task tasks/mine.json --task tasks/other.json --yes
