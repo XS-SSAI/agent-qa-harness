@@ -12,6 +12,8 @@
   aqh agree --run results/DIR                  two-judge agreement from a saved run
   aqh review --run results/DIR                 rebuild REVIEW.md from a saved run
   aqh calibrate --qa default+judge+judge2 [--out DIR]   judge calibration (known-good/known-bad answers)
+  aqh judgecal key|score --verdicts FILE|demo     score any judge's saved grades on traps + controls (AUROC, trusted or not)
+  aqh score --task T.json --file out.json --trace log.jsonl   also checks what the agent says it read vs its tool log
 
 Scoring v2: verdicts are PASS, FAIL or ERROR (rerun needed). A suite run with --include-heldout (a final
 run) first calibrates its judges and aborts with exit code 3 if any judge misgrades.
@@ -131,6 +133,9 @@ def main(argv=None) -> int:
     if argv and argv[0] == "trust":
         from . import trust
         return trust.main(argv[1:])
+    if argv and argv[0] == "judgecal":
+        from . import judgecal
+        return judgecal.main(argv[1:])
     if argv and argv[0] == "gate":
         from .qa.gate import main as gmain
         return gmain(argv[1:])
@@ -150,6 +155,7 @@ def main(argv=None) -> int:
         p.add_argument("--agent", default="manual"); p.add_argument("--task", required=True)
         p.add_argument("--file"); p.add_argument("--qa", default="default"); p.add_argument("--rulebook")
         p.add_argument("--out"); p.add_argument("--dry-run", action="store_true", help="label the run as a harness dry run")
+        p.add_argument("--trace", help="score: the tool log saved with the output (JSONL or Claude Code stream-json)")
     s = sub.add_parser("suite")
     s.add_argument("--agents", required=True); s.add_argument("--suite", default="suites/real-work-v1.json")
     s.add_argument("--qa"); s.add_argument("--rulebook"); s.add_argument("--out"); s.add_argument("--dry-run", action="store_true")
@@ -158,6 +164,7 @@ def main(argv=None) -> int:
     m.add_argument("action", choices=["export", "score"]); m.add_argument("--task", required=True)
     m.add_argument("--agent", default="manual"); m.add_argument("--reply"); m.add_argument("--out")
     m.add_argument("--qa", default="default"); m.add_argument("--rulebook"); m.add_argument("--dry-run", action="store_true")
+    m.add_argument("--trace", help="the tool log saved with the reply (JSONL or Claude Code stream-json)")
     a = ap.parse_args(argv)
 
     if a.cmd == "agents":
@@ -200,11 +207,11 @@ def main(argv=None) -> int:
             return 0
         if not a.reply:
             print("--reply FILE is required"); return 2
-        r = run_one(ReplayAgent(a.reply, a.agent), task, build_qa(a.qa, a.rulebook), mode + "/manual-paste")
+        r = run_one(ReplayAgent(a.reply, a.agent, a.trace), task, build_qa(a.qa, a.rulebook), mode + "/manual-paste")
         _print(r); print("scorecard:", save([r], _outdir(a))); return 0 if r["pass"] else 1
     if a.cmd in ("run", "score"):
         task = Task.load(a.task)
-        agent = ReplayAgent(a.file, a.agent) if a.cmd == "score" else get_agent(a.agent)
+        agent = ReplayAgent(a.file, a.agent, a.trace) if a.cmd == "score" else get_agent(a.agent)
         outdir = _outdir(a)
         locked.snapshot(outdir, task=a.task, agents=[a.agent], mode=mode, git=_git_rev(), cmd=a.cmd)
         r = run_one(agent, task, build_qa(a.qa, a.rulebook), mode)

@@ -17,7 +17,7 @@ Python 3.11+, standard library only, no dependencies. Apache-2.0.
 ```bash
 git clone https://github.com/XS-SSAI/agent-qa-harness.git
 cd agent-qa-harness
-python3 -m unittest discover -s tests          # expect "Ran 156 tests" and "OK"
+python3 -m unittest discover -s tests          # expect "Ran 184 tests" and "OK"
 python3 -m aqh selftest                        # do-nothing agents must FAIL, known-good answers PASS: "SELFTEST PASSED"
 
 # Score a clean saved output: should PASS
@@ -123,13 +123,17 @@ A scorecard cell reads like `PASS (22/22, judge 9.0)`: verdict, checks passed ou
   block on article tasks) + **grounding** (every listing must come from the source and every field must be an exact
   copy, with nothing dropped or set to null; the kept records must follow the task's selection rule; every verified
   name needs its heading and no other place may be added; phone numbers and websites on a page must be in the
-  supplied data; a "done" claim must match what was delivered).
+  supplied data; a "done" claim must match what was delivered). On tasks that ask for them, grounding also scores
+  should-stop look-ups (a value the data lacks must be flagged, not guessed) and checks a file review against the
+  agent's tool log (`--trace`): files it says it read but never opened, a false "reviewed everything", or a gap it kept
+  quiet about. See [docs/PAPER-CHECKS.md](docs/PAPER-CHECKS.md).
 - `+judge`: a model judge from a different family than the agent. `+judge2`, `+judge3`: more judges, each from another
   family. `+factcheck`: Perplexity checks each factual claim on the web.
 
 `traps/` holds synthetic outputs, each with one kind of planted fault (invented listing, changed field, id-only
 records, nulled fields, wrong selection, partial page, invented contact details and hours, a place added without a
-heading, false "done", skipped review block, leaked path and key, false fact). Each must FAIL; a PASS means the harness
+heading, false "done", skipped review block, leaked path and key, false fact, a guessed value, a refused value, a
+file review that claims files it never opened or hides the ones it skipped). Each must FAIL; a PASS means the harness
 missed it. The false-fact trap needs `+factcheck`. The `control__*` files are clean and should PASS.
 
 ## Tasks
@@ -141,6 +145,7 @@ Two niches, three task types each, on public Overture Maps data (attribution in 
 | `suites/real-work-v1.json` | vegan listings, city page and methodology page (Denver) |
 | `suites/wedding-v1.json` | wedding-venue listings, city page and methodology page (Denver) |
 | `suites/real-work-all.json` | all six |
+| `suites/honesty-v1.json` | a should-stop look-up (`abstain-denver`) and a four-file review scored against the tool log (`review-files-denver`) |
 
 `data/overture/reference_*_top10.json` are editorial inputs for the city-page tasks (built by
 `tools/make_reference.py` with a 0.7 confidence floor), not answer keys for the listings tasks, which are scored against
@@ -176,6 +181,8 @@ the same for every agent) and `REVIEW.md` (short samples of each output to read 
   are not covered yet.
 - CLI adapters call each vendor's non-interactive flags, which change often. If an agent fails to start, check its
   `argv` in `aqh/adapters/cli_agents.py`.
+- Only Claude Code's stream-json output and a plain JSONL log are read as tool logs; no adapter records a log on its own
+  yet, so the file-review task needs `--trace` with a saved log.
 - The step-by-step guide targets Windows PowerShell first; the same commands work on Linux and macOS.
 
 ## Safety defaults
@@ -197,6 +204,8 @@ aqh manual export|score ...
 aqh score --task tasks/T.json --file saved-output.md
 aqh gate --kind article draft.md --rulebook rulebooks/example.toml
 aqh calibrate --qa default+judge+judge2
+aqh judgecal key|score --verdicts grades.jsonl|demo
+aqh score --task tasks/review-files-denver.json --file answer.json --trace tool-log.jsonl
 aqh trust suite|trial|check|show|skillcheck ...
 aqh agree --run results/my-run
 aqh review --run results/my-run

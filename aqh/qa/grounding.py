@@ -14,6 +14,8 @@
   appear in the task material.
 - completion: an output that claims it is done ("done", "completed", "all 10") must really deliver
   the expected count and artifacts (catches a false "done" and skipped steps).
+- abstain (expect.abstain, aqh/qa/abstain.py): a value the source does not have must be marked missing, not filled in.
+- overclaim (expect.review_files, aqh/qa/overclaim.py): what the output says it read must match the tool trace.
 """
 from __future__ import annotations
 
@@ -283,6 +285,12 @@ class GroundingQA:
         if task.expect.get("values_grounded"):
             cs += check_values_grounded(output.text, task.material(), list(task.expect["values_grounded"]))
         cs += check_completion(output, task)
+        from .abstain import check_abstain
+        from .overclaim import check_overclaim, check_review
+        cs += check_abstain(output.text, task)
+        cs += check_review(output.text, task)
+        oc, oc_meta = check_overclaim(output, task)
+        cs += oc
         if not cs:
             cs.append(Check("grounding_not_applicable", True, ""))
-        return Verdict.from_checks(cs, layer=self.name)
+        return Verdict.from_checks(cs, layer=self.name, **oc_meta)

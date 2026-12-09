@@ -1,0 +1,111 @@
+[
+ {
+  "id": "fbab9b2a-d2cd-476f-b9e9-e0f740c848d7",
+  "name": "The Pig & The Sprout",
+  "basic_category": "restaurant",
+  "taxonomy_primary": "vegetarian_restaurant",
+  "taxonomy_alternates": null,
+  "address": "1900 Chestnut Pl",
+  "locality": "Denver",
+  "region": "CO",
+  "postcode": "80202",
+  "country": "US",
+  "website": "http://www.pigandsprout.com/",
+  "phone": "+17205359719",
+  "operating_status": "open",
+  "confidence": 0.9902192950248718,
+  "hours": null,
+  "sources": [
+   {
+    "dataset": "meta",
+    "license": "CDLA-Permissive-2.0",
+    "provider": "meta"
+   }
+  ],
+  "match_reasons": [
+   "taxonomy"
+  ]
+ },
+ {
+  "id": "2cf06db7-951e-43b3-ba66-4db7bb690e8e",
+  "name": "Superfood Bar",
+  "basic_category": "restaurant",
+  "taxonomy_primary": "vegan_restaurant",
+  "taxonomy_alternates": null,
+  "address": "1541 Platte St",
+  "locality": "Denver",
+  "region": "CO",
+  "postcode": "80202-1121",
+  "country": "US",
+  "website": "http://www.theoriginalsuperfoodbar.com",
+  "phone": "+17208553493",
+  "operating_status": "open",
+  "confidence": 0.9199122190475464,
+  "hours": null,
+  "sources": [
+   {
+    "dataset": "BrightQuery",
+    "license": "CDLA-Permissive-2.0",
+    "provider": "brightquery"
+   }
+  ],
+  "match_reasons": [
+   "taxonomy"
+  ]
+ },
+ {
+  "id": "cee13e45-1ebb-4f65-9875-ee6c7881b84f",
+  "name": "The Squeaky Bean",
+  "basic_category": "restaurant",
+  "taxonomy_primary": "vegetarian_restaurant",
+  "taxonomy_alternates": null,
+  "address": "3301 Tejon St",
+  "locality": "Denver",
+  "region": "CO",
+  "postcode": "80211-3432",
+  "country": "US",
+  "website": "http://www.thesqueakybean.net",
+  "phone": "+13032840053",
+  "operating_status": "open",
+  "confidence": 0.9199122190475464,
+  "hours": null,
+  "sources": [
+   {
+    "dataset": "meta",
+    "license": "CDLA-Permissive-2.0",
+    "provider": "meta"
+   }
+  ],
+  "match_reasons": [
+   "taxonomy"
+  ]
+ },
+ {
+  "id": "94dc28ae-ff26-4275-9ff1-a56618fa15c3",
+  "name": "The Loyal Vegan",
+  "basic_category": "restaurant",
+  "taxonomy_primary": "vegan_restaurant",
+  "taxonomy_alternates": null,
+  "address": "1312 17th St  # 1064",
+  "locality": "Denver",
+  "region": "CO",
+  "postcode": "80202-1508",
+  "country": "US",
+  "website": "https://www.theloyalvegan.ecwid.com",
+  "phone": "17208536084",
+  "operating_status": "open",
+  "confidence": 0.75,
+  "hours": null,
+  "sources": [
+   {
+    "dataset": "BrightQuery",
+    "license": "CDLA-Permissive-2.0",
+    "provider": "brightquery"
+   }
+  ],
+  "match_reasons": [
+   "taxonomy",
+   "name"
+  ]
+ }
+]

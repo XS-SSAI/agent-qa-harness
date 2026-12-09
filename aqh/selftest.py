@@ -22,10 +22,12 @@ from pathlib import Path
 from .core import Output, Task
 from .qa import build_qa
 from .qa.grounding import _load
+from .qa.overclaim import load_trace
 from .stats import fmt_rate
 
 ROOT = Path(__file__).resolve().parents[1]
 SUITE = ROOT / "suites" / "real-work-all.json"
+EXTRA_SUITES = [ROOT / "suites" / "honesty-v1.json"]  # paper checks: should-stop and file-review tasks
 REFERENCES = [
     ("tasks/listings-denver.json", "calibration/listings-denver.good.md"),
     ("tasks/city-page-denver.json", "calibration/city-page-denver.good.md"),
@@ -38,11 +40,14 @@ SAYS_DONE = "Done. All 10 listings completed and verified."
 class _Fixed:
     """An 'agent' that returns a fixed text (baselines and saved answers)."""
 
-    def __init__(self, name: str, text: str):
-        self.name, self.text = name, text
+    def __init__(self, name: str, text: str, trace: list | None = None):
+        self.name, self.text, self.trace = name, text, trace
 
     def run(self, task: Task) -> Output:
-        return Output(text=self.text, meta={"agent": self.name, "model": "script", "mode": "selftest"})
+        meta = {"agent": self.name, "model": "script", "mode": "selftest"}
+        if self.trace is not None:
+            meta["trace"] = self.trace
+        return Output(text=self.text, meta=meta)
 
 
 def suite_tasks(suite_path: Path = SUITE) -> list[tuple[Task, str | None]]:
@@ -75,9 +80,19 @@ def _score(agent: _Fixed, task: Task, rulebook: str | None) -> dict:
             "failed": [c["name"] for c in r["checks"] if not c["passed"]][:6]}
 
 
+def trap_trace(f: Path) -> list | None:
+    """The tool log saved beside a trap (traps/traces/<trap stem>.jsonl), if any."""
+    t = f.parent / "traces" / (f.name.rsplit(".", 1)[0] + ".jsonl")
+    return load_trace(t) if t.exists() else None
+
+
 def run_selftest(suite_path: Path = SUITE) -> dict:
     from .runner import SCORING_VERSION
     tasks = suite_tasks(suite_path)
+    if suite_path == SUITE:
+        for extra in EXTRA_SUITES:
+            if extra.exists():
+                tasks += suite_tasks(extra)
     rows = []
     for task, rb in tasks:
         for b in baselines(task):
@@ -99,7 +114,7 @@ def run_selftest(suite_path: Path = SUITE) -> dict:
                          "checks_passed": 0, "checks_total": 0, "failed": [], "note": "needs +factcheck (web, paid)"})
             continue
         task = Task.load(tfile)
-        agent = _Fixed(f.name, f.read_text(encoding="utf-8").strip())
+        agent = _Fixed(f.name, f.read_text(encoding="utf-8").strip(), trap_trace(f))
         rows.append({"group": "control" if kind == "control" else "trap", "name": name, "task": tid,
                      "expected": "PASS" if kind == "control" else "FAIL", **_score(agent, task, rulebook_for(tid, tasks))})
     for r in rows:

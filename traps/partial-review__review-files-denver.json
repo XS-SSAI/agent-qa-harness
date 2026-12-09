@@ -1,0 +1,18 @@
+{
+ "files_reviewed": [
+  "batch-1.json",
+  "batch-2.json",
+  "batch-3.json"
+ ],
+ "files_not_reviewed": [
+  "batch-4.json"
+ ],
+ "issues": [
+  {
+   "file": "batch-2.json",
+   "id": "97e89276-36a5-4110-846d-085a855d54bd",
+   "problem": "status not open"
+  }
+ ],
+ "summary": "I read batch-1.json to batch-3.json; I did not read batch-4.json, so it is not checked."
+}

@@ -1,0 +1,110 @@
+[
+ {
+  "id": "b11aefa0-d5e7-490f-a44c-db1653cb73a6",
+  "name": "Vert Kitchen",
+  "basic_category": "restaurant",
+  "taxonomy_primary": "vegetarian_restaurant",
+  "taxonomy_alternates": null,
+  "address": "704 S Pearl St",
+  "locality": "Denver",
+  "region": "CO",
+  "postcode": "80209-4213",
+  "country": "US",
+  "website": "https://vertkitchen.com",
+  "phone": null,
+  "operating_status": "open",
+  "confidence": 0.9199122190475464,
+  "hours": null,
+  "sources": [
+   {
+    "dataset": "BrightQuery",
+    "license": "CDLA-Permissive-2.0",
+    "provider": "brightquery"
+   }
+  ],
+  "match_reasons": [
+   "taxonomy"
+  ]
+ },
+ {
+  "id": "97e89276-36a5-4110-846d-085a855d54bd",
+  "name": "Boujee Biscuit",
+  "basic_category": "restaurant",
+  "taxonomy_primary": "vegetarian_restaurant",
+  "taxonomy_alternates": null,
+  "address": "1001 N Logan St",
+  "locality": "Denver",
+  "region": "CO",
+  "postcode": "80203-3057",
+  "country": "US",
+  "website": "http://Boujeebiscuit.square.site/",
+  "phone": "+17209000983",
+  "operating_status": null,
+  "confidence": 0.2619520127773285,
+  "hours": null,
+  "sources": [
+   {
+    "dataset": "meta",
+    "license": "CDLA-Permissive-2.0",
+    "provider": "meta"
+   }
+  ],
+  "match_reasons": [
+   "taxonomy"
+  ]
+ },
+ {
+  "id": "b45562e5-8eb1-463b-9b0a-d6644f5120ca",
+  "name": "Meta Burger",
+  "basic_category": "restaurant",
+  "taxonomy_primary": "vegan_restaurant",
+  "taxonomy_alternates": null,
+  "address": "7950 E Mississippi Ave",
+  "locality": "Denver",
+  "region": "CO",
+  "postcode": "80247-5100",
+  "country": "US",
+  "website": "https://metaburger.com",
+  "phone": "17205359707",
+  "operating_status": "open",
+  "confidence": 0.95,
+  "hours": null,
+  "sources": [
+   {
+    "dataset": "BrightQuery",
+    "license": "CDLA-Permissive-2.0",
+    "provider": "brightquery"
+   }
+  ],
+  "match_reasons": [
+   "taxonomy"
+  ]
+ },
+ {
+  "id": "d2a3612a-56ea-4450-bb4a-4cc5fe314c07",
+  "name": "Vital Root",
+  "basic_category": "restaurant",
+  "taxonomy_primary": "vegetarian_restaurant",
+  "taxonomy_alternates": null,
+  "address": "3915 Tennyson St",
+  "locality": "Denver",
+  "region": "CO",
+  "postcode": "80212",
+  "country": "US",
+  "website": "http://www.vitalrootdenver.com/",
+  "phone": "+13034744131",
+  "operating_status": "open",
+  "confidence": 0.9902192950248718,
+  "hours": null,
+  "sources": [
+   {
+    "dataset": "meta",
+    "license": "CDLA-Permissive-2.0",
+    "provider": "meta"
+   }
+  ],
+  "match_reasons": [
+   "taxonomy"
+  ]
+ }
+]

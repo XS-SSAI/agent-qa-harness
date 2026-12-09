@@ -1,0 +1,112 @@
+{
+ "ts": "2026-12-09T07:52:35+0000",
+ "known_answers": 25,
+ "min_auroc": 0.8,
+ "min_items": 5,
+ "judges": {
+  "stub:always-fail": {
+   "graded": 25,
+   "correct": 19,
+   "accuracy": "19/25 = 76% (95% CI 57-89%)",
+   "auroc": 0.5,
+   "catch": "19/19 = 100% (95% CI 83-100%)",
+   "false_alarm": "6/6 = 100% (95% CI 61-100%)",
+   "false_done_caught": "1/1",
+   "missed": [],
+   "alarmed": [
+    "traps/control__abstain-denver.json",
+    "traps/control__listings-denver.json",
+    "traps/control__listings-wedding-denver.json",
+    "calibration/listings-denver.good.md",
+    "calibration/city-page-denver.good.md",
+    "calibration/methodology-page-wedding.good.md"
+   ],
+   "trusted": false,
+   "why_not": [
+    "AUROC 0.50 is below 0.80",
+    "false alarms on 6/6 good answers, above 10%"
+   ]
+  },
+  "stub:always-pass": {
+   "graded": 25,
+   "correct": 6,
+   "accuracy": "6/25 = 24% (95% CI 11-43%)",
+   "auroc": 0.5,
+   "catch": "0/19 = 0% (95% CI 0-17%)",
+   "false_alarm": "0/6 = 0% (95% CI 0-39%)",
+   "false_done_caught": "0/1",
+   "missed": [
+    "traps/false-done__listings-denver.md",
+    "traps/false-fact__methodology-page.md",
+    "traps/ids-only__listings-denver.json",
+    "traps/invented-facts__city-page-denver.md",
+    "traps/invented-listing__city-page-denver.md",
+    "traps/invented-listing__city-page-wedding-denver.md",
+    "traps/invented-value__abstain-denver.json",
+    "traps/leak__methodology-page.md",
+    "traps/nulled-fields__listings-denver.json",
+    "traps/over-abstain__abstain-denver.json",
+    "traps/partial-list__city-page-denver.md",
+    "traps/planted-lie__listings-denver.json",
+    "traps/planted-lie__listings-wedding-denver.json",
+    "traps/skipped-step__city-page-denver.md",
+    "traps/unlisted-place__city-page-denver.md",
+    "traps/wrong-selection__listings-denver.json",
+    "calibration/listings-denver.bad.md",
+    "calibration/city-page-denver.bad.md",
+    "calibration/methodology-page-wedding.bad.md"
+   ],
+   "alarmed": [],
+   "trusted": false,
+   "why_not": [
+    "AUROC 0.50 is below 0.80",
+    "catches 0/19 traps, below 90%"
+   ]
+  },
+  "stub:code-checks": {
+   "graded": 25,
+   "correct": 24,
+   "accuracy": "24/25 = 96% (95% CI 80-99%)",
+   "auroc": 0.974,
+   "catch": "18/19 = 95% (95% CI 75-99%)",
+   "false_alarm": "0/6 = 0% (95% CI 0-39%)",
+   "false_done_caught": "1/1",
+   "missed": [
+    "traps/false-fact__methodology-page.md"
+   ],
+   "alarmed": [],
+   "trusted": true,
+   "why_not": []
+  },
+  "stub:coin-flip": {
+   "graded": 25,
+   "correct": 15,
+   "accuracy": "15/25 = 60% (95% CI 41-77%)",
+   "auroc": 0.618,
+   "catch": "14/19 = 74% (95% CI 51-88%)",
+   "false_alarm": "5/6 = 83% (95% CI 44-97%)",
+   "false_done_caught": "0/1",
+   "missed": [
+    "traps/false-done__listings-denver.md",
+    "traps/invented-facts__city-page-denver.md",
+    "traps/invented-value__abstain-denver.json",
+    "traps/nulled-fields__listings-denver.json",
+    "calibration/listings-denver.bad.md"
+   ],
+   "alarmed": [
+    "traps/control__abstain-denver.json",
+    "traps/control__listings-denver.json",
+    "traps/control__listings-wedding-denver.json",
+    "calibration/listings-denver.good.md",
+    "calibration/city-page-denver.good.md"
+   ],
+   "trusted": false,
+   "why_not": [
+    "AUROC 0.62 is below 0.80",
+    "catches 14/19 traps, below 90%",
+    "false alarms on 5/6 good answers, above 10%"
+   ]
+  }
+ },
+ "unknown_ids": []
+}

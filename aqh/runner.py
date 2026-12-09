@@ -40,6 +40,9 @@ def classify(agent_error: str | None, v: Verdict) -> tuple[str, str]:
         return "ERROR", "qa layer crashed"
     if judge_errors and not hard_fail:
         return "ERROR", "judge did not run: " + judge_errors[0].detail[:200]
+    no_trace = [c for c in hard_fail if c.name == "overclaim_trace_present"]
+    if no_trace and len(hard_fail) == len(no_trace):
+        return "ERROR", "no tool trace: " + no_trace[0].detail[:200]
     return "FAIL", ""
 
 

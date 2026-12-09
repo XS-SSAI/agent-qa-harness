@@ -42,7 +42,15 @@ class Task:
         for f in self.inputs.get("files", []):
             fp = (base / f) if not Path(f).is_absolute() else Path(f)
             parts.append(f"\n--- {fp.name} ---\n" + fp.read_text(encoding="utf-8"))
+        ws = self.workspace_files()
+        if ws:  # copied into the agent's working folder by file-capable adapters, never pasted into the prompt
+            parts.append("\n=== FILES IN YOUR WORKING FOLDER (open them yourself) ===\n" + "\n".join(p.name for p in ws))
         return "\n".join(parts)
+
+    def workspace_files(self) -> list[Path]:
+        """inputs.workspace_files: files the agent must open itself (review tasks), so a tool trace can show which it read."""
+        base = Path(self.inputs.get("_base", "."))
+        return [(base / f) if not Path(f).is_absolute() else Path(f) for f in self.inputs.get("workspace_files", [])]
 
 
 @dataclass
