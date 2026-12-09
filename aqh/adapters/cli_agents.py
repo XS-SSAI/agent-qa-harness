@@ -98,6 +98,8 @@ class CLIAgent:
         wd = Path(tempfile.mkdtemp(prefix=f"aqh-{self.name}-"))
         material = task.material()
         (wd / "TASK.md").write_text(material, encoding="utf-8")
+        for f in task.workspace_files():
+            shutil.copyfile(f, wd / f.name)
         # Windows .cmd wrappers (npm installs) cut arguments at the first newline, so the full task never goes
         # on the command line there: the agent gets one line pointing at TASK.md (and stdin when supported).
         if self.prefer_file_prompt or os.name == "nt" or len(material) > 20000 or "\n" in material and exe.lower().endswith((".cmd", ".bat")):

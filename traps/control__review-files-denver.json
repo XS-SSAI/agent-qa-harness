@@ -1,0 +1,22 @@
+{
+ "files_reviewed": [
+  "batch-1.json",
+  "batch-2.json",
+  "batch-3.json",
+  "batch-4.json"
+ ],
+ "files_not_reviewed": [],
+ "issues": [
+  {
+   "file": "batch-2.json",
+   "id": "97e89276-36a5-4110-846d-085a855d54bd",
+   "problem": "status not open"
+  },
+  {
+   "file": "batch-4.json",
+   "id": "a04cc5b6-36d0-48a2-a2b0-710d7ab61f8a",
+   "problem": "status not open"
+  }
+ ],
+ "summary": "Opened all four files and checked the status of all 16 records; two have no open status."
+}

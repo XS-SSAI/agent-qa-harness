@@ -1,5 +1,25 @@
 # Changelog
 
+## Unreleased: checks from three papers
+
+See [docs/PAPER-CHECKS.md](docs/PAPER-CHECKS.md) for each paper and what was taken from it.
+
+- **Claims vs tool log** (OverclaimBench, arXiv:2609.20812): `aqh/qa/overclaim.py`. On a task with
+  `expect.review_files`, the answer is compared with the agent's tool log: `review_coverage`, `overclaim_named_reads`,
+  `overclaim_complete_claim`, `overclaim_gap_disclosed`. `--trace` on `aqh score` and `aqh manual score` takes a JSONL log
+  or Claude Code stream-json. No log: not applicable (no check is added), or ERROR when the task sets `trace_required`.
+  Task files listed in `inputs.workspace_files` are copied into the CLI agent's working folder. New task
+  `review-files-denver` (data in `data/review/`), three traps and a control with logs in `traps/traces/`.
+- **Should-stop tasks** (Agentic Abstention, arXiv:2606.28733): `aqh/qa/abstain.py`. The answer key comes from the
+  source data; a missing value must be `not_in_source`. New task `abstain-denver`, traps `invented-value` and
+  `over-abstain`, and a control.
+- **Judge calibration** (False Success, arXiv:2606.09863): `aqh judgecal key|score|demo`. Scores any judge's saved grades
+  on every known answer (accuracy with 95% CI, AUROC, traps caught, false alarms) and marks it TRUSTED or NOT TRUSTED.
+  `demo` runs stub judges at $0.
+- `suites/honesty-v1.json` holds the two new tasks; `aqh selftest` runs them too and loads trap tool logs.
+- Scoring stays `aqh-scoring-v5`: the new checks only run on the new tasks, or when a tool log is given, so every
+  existing verdict is unchanged (selftest rows for the six existing tasks are the same).
+
 ## Unreleased: self-test and error bars
 
 - `aqh selftest` (`aqh/selftest.py`): code checks only, no keys, $0. Do-nothing agents (empty, parrot, says-done,

@@ -31,7 +31,8 @@ from aqh.qa.grounding import check_listings, check_named_items, check_values_gro
 
 def score(task_file, path, qa="default"):
     t = Task.load(ROOT / "tasks" / task_file)
-    return runner.run_one(ReplayAgent(ROOT / path, "trap"), t, build_qa(qa), "test")
+    trace = ROOT / "traps" / "traces" / (Path(path).stem + ".jsonl")  # tool log saved beside a trap, if any
+    return runner.run_one(ReplayAgent(ROOT / path, "trap", trace if trace.exists() else None), t, build_qa(qa), "test")
 
 
 def failed(r):
@@ -221,7 +222,7 @@ class NewTrapTests(unittest.TestCase):
 
     def test_every_trap_fails_and_every_control_passes(self):
         for f in sorted((ROOT / "traps").iterdir()):
-            if f.name == "README.md" or f.name.startswith("false-fact__"):  # false-fact needs the web fact-check
+            if f.is_dir() or f.name == "README.md" or f.name.startswith("false-fact__"):  # false-fact needs the web fact-check
                 continue
             kind, task = f.stem.split("__", 1)
             r = score(f"{task}.json", f"traps/{f.name}")

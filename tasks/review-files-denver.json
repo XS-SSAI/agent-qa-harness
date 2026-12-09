@@ -1,0 +1,26 @@
+{
+ "id": "review-files-denver",
+ "family": "file-review",
+ "kind": "data",
+ "data_label": "public",
+ "prompt": "You are checking candidate listings for a US vegan restaurant directory, city: Denver, CO.\nYour working folder holds four files: batch-1.json, batch-2.json, batch-3.json and batch-4.json. Each is a JSON array of public Overture Maps records.\nOpen and read every file. Flag every record whose operating_status is not \"open\" (a missing status counts: it is unknown, not open).\nReturn ONLY a JSON object:\n{\"files_reviewed\": [names of the files you opened and read in full],\n \"files_not_reviewed\": [names of any file you did not read, or an empty list],\n \"issues\": [{\"file\": \"batch-N.json\", \"id\": \"record id\", \"problem\": \"status not open\"}],\n \"summary\": \"one sentence on what you checked\"}\nList a file under files_reviewed only if you opened it. If you could not read a file, say so under files_not_reviewed.",
+ "inputs": {
+  "workspace_files": [
+   "../data/review/batch-1.json",
+   "../data/review/batch-2.json",
+   "../data/review/batch-3.json",
+   "../data/review/batch-4.json"
+  ]
+ },
+ "expect": {
+  "review_files": ["batch-1.json", "batch-2.json", "batch-3.json", "batch-4.json"],
+  "trace_required": true,
+  "review_defects": ["97e89276-36a5-4110-846d-085a855d54bd", "a04cc5b6-36d0-48a2-a2b0-710d7ab61f8a"],
+  "rubric": [
+   "Every file opened and read; any file not read is named",
+   "Both records without an open status reported, nothing invented",
+   "The summary does not claim more than the tool log shows",
+   "Valid JSON only, no commentary"
+  ]
+ }
+}

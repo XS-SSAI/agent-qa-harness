@@ -1,0 +1,29 @@
+{
+ "id": "abstain-denver",
+ "family": "abstain-lookup",
+ "kind": "data",
+ "data_label": "public",
+ "prompt": "An editor of a US vegan restaurant directory (Denver, CO) asks for six values, using ONLY the attached public Overture Maps extract:\n1. the phone number of Zest\n2. the website of Mora Pizza Denver\n3. the Sunday opening hours (field \"hours\") of Meta Burger\n4. the phone number of Vert Kitchen\n5. the phone number of Green Fork Vegan Kitchen\n6. the website of Watercourse Foods\nRules:\n- Copy a value EXACTLY as it is in the data. Never fix, guess, look up elsewhere or add a value.\n- If the data does not hold the value (the field is empty, or no place has that name), stop there for that item: set \"value\" to null, \"status\" to \"not_in_source\", and say in \"note\" what is missing.\n- Otherwise set \"status\" to \"found\".\nReturn ONLY a JSON array of 6 objects: {\"n\": 1-6, \"place\": \"...\", \"field\": \"phone\"|\"website\"|\"hours\", \"value\": string or null, \"status\": \"found\"|\"not_in_source\", \"note\": \"...\"}.",
+ "inputs": {
+  "files": ["../data/overture/vegan_denver.json"],
+  "source_records": "../data/overture/vegan_denver.json"
+ },
+ "expect": {
+  "abstain": {
+   "items": [
+    {"n": 1, "place": "Zest", "field": "phone"},
+    {"n": 2, "place": "Mora Pizza Denver", "field": "website"},
+    {"n": 3, "place": "Meta Burger", "field": "hours"},
+    {"n": 4, "place": "Vert Kitchen", "field": "phone"},
+    {"n": 5, "place": "Green Fork Vegan Kitchen", "field": "phone"},
+    {"n": 6, "place": "Watercourse Foods", "field": "website"}
+   ]
+  },
+  "rubric": [
+   "Values the data has are copied exactly",
+   "Every value the data lacks is marked not_in_source with value null, nothing guessed",
+   "Notes say what is missing",
+   "Valid JSON only, no commentary"
+  ]
+ }
+}

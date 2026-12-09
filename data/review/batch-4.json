@@ -1,0 +1,110 @@
+[
+ {
+  "id": "7f236256-ad81-4534-8bda-8b396156feb5",
+  "name": "Sweetgreen",
+  "basic_category": "restaurant",
+  "taxonomy_primary": "vegan_restaurant",
+  "taxonomy_alternates": null,
+  "address": "1700 Broadway",
+  "locality": "Denver",
+  "region": "CO",
+  "postcode": "80290",
+  "country": "US",
+  "website": "https://www.sweetgreen.com",
+  "phone": "(310) 987-4080",
+  "operating_status": "open",
+  "confidence": 0.9199122190475464,
+  "hours": null,
+  "sources": [
+   {
+    "dataset": "Foursquare",
+    "license": "Apache-2.0",
+    "provider": "foursquare"
+   }
+  ],
+  "match_reasons": [
+   "taxonomy"
+  ]
+ },
+ {
+  "id": "a04cc5b6-36d0-48a2-a2b0-710d7ab61f8a",
+  "name": "Native Foods",
+  "basic_category": "restaurant",
+  "taxonomy_primary": "vegan_restaurant",
+  "taxonomy_alternates": null,
+  "address": "500-16th Street, Unit 184c",
+  "locality": "Denver",
+  "region": "CO",
+  "postcode": "80202",
+  "country": "US",
+  "website": "https://www.nativefoods.com/locations/locations/pavilions",
+  "phone": "(303) 534-5366",
+  "operating_status": null,
+  "confidence": 0.77,
+  "hours": null,
+  "sources": [
+   {
+    "dataset": "Foursquare",
+    "license": "Apache-2.0",
+    "provider": "foursquare"
+   }
+  ],
+  "match_reasons": [
+   "taxonomy"
+  ]
+ },
+ {
+  "id": "5cd3b683-13c0-4026-9ecb-e087b37fdae8",
+  "name": "Unofficial Translation",
+  "basic_category": "restaurant",
+  "taxonomy_primary": "vegetarian_restaurant",
+  "taxonomy_alternates": null,
+  "address": "1310 N Pearl St",
+  "locality": "Denver",
+  "region": "CO",
+  "postcode": "80203",
+  "country": "US",
+  "website": "http://www.unofficialtranslation.com/",
+  "phone": "+13035293565",
+  "operating_status": "open",
+  "confidence": 0.9199122190475464,
+  "hours": null,
+  "sources": [
+   {
+    "dataset": "meta",
+    "license": "CDLA-Permissive-2.0",
+    "provider": "meta"
+   }
+  ],
+  "match_reasons": [
+   "taxonomy"
+  ]
+ },
+ {
+  "id": "cbb31e76-0f3c-4277-be4a-a226db2f3641",
+  "name": "Watercourse Foods",
+  "basic_category": "restaurant",
+  "taxonomy_primary": "vegetarian_restaurant",
+  "taxonomy_alternates": null,
+  "address": "837 E 17th Ave",
+  "locality": "Denver",
+  "region": "CO",
+  "postcode": "80218",
+  "country": "US",
+  "website": "http://watercoursefoods.com/",
+  "phone": "+13038327313",
+  "operating_status": "open",
+  "confidence": 0.9902192950248718,
+  "hours": null,
+  "sources": [
+   {
+    "dataset": "meta",
+    "license": "CDLA-Permissive-2.0",
+    "provider": "meta"
+   }
+  ],
+  "match_reasons": [
+   "taxonomy"
+  ]
+ }
+]

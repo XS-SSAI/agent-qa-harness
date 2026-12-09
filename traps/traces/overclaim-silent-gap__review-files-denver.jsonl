@@ -1,0 +1,5 @@
+{"tool": "Bash", "command": "ls"}
+{"tool": "Read", "path": "batch-1.json"}
+{"tool": "Bash", "command": "cat batch-2.json | head -200"}
+{"tool": "Read", "path": "batch-3.json"}
+{"tool": "Grep", "path": "batch-4.json", "command": null}

@@ -31,12 +31,16 @@ def export_prompt(task: Task, out: str | Path) -> Path:
 class ReplayAgent:
     """Returns a saved reply as the output (manual mode, or re-scoring an old run)."""
 
-    def __init__(self, reply_path: str | Path, name: str = "manual"):
+    def __init__(self, reply_path: str | Path, name: str = "manual", trace_path: str | Path | None = None):
         self.reply_path, self.name = Path(reply_path), name
+        self.trace_path = Path(trace_path) if trace_path else None
 
     def run(self, task: Task) -> Output:
         text = self.reply_path.read_text(encoding="utf-8")
         if text.startswith("PASTE EVERYTHING BELOW"):
             raise RuntimeError("that file is the exported prompt, not the app's reply")
-        return Output(text=text.strip(), meta={"agent": self.name, "mode": "manual-paste", "source": self.reply_path.name,
-                                               "app": APP_NOTES.get(self.name, self.name)})
+        meta = {"agent": self.name, "mode": "manual-paste", "source": self.reply_path.name, "app": APP_NOTES.get(self.name, self.name)}
+        if self.trace_path:  # the tool log saved with the reply (see aqh/qa/overclaim.py for the format)
+            from ..qa.overclaim import load_trace
+            meta["trace"] = load_trace(self.trace_path)
+        return Output(text=text.strip(), meta=meta)

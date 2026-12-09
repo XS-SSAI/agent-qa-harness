@@ -43,7 +43,7 @@ class StackQA:
             else:
                 reasons += [f"[{layer.name}] {r}" for r in v.reasons]
             meta["layers"][layer.name] = {"pass": v.passed, **{k: v.meta[k] for k in ("score", "usd", "summary", "judge_model", "claims", "judge_error", "attempts",
-                                                                                     "invented_facts", "model_pass", "pass_overridden") if k in v.meta}}
+                                                                                     "invented_facts", "model_pass", "pass_overridden", "overclaim") if k in v.meta}}
         if majority:
             n_pass, n = sum(votes), len(self.judges())
             ok = n_pass * 2 > n

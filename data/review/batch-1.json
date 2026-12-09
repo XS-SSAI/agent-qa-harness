@@ -1,0 +1,111 @@
+[
+ {
+  "id": "2c790f35-dbfd-416d-8557-666dec3eb82a",
+  "name": "Zest",
+  "basic_category": "restaurant",
+  "taxonomy_primary": "vegetarian_restaurant",
+  "taxonomy_alternates": null,
+  "address": "2740 S Wadsworth Blvd, Unit A",
+  "locality": "Denver",
+  "region": "CO",
+  "postcode": "80227",
+  "country": "US",
+  "website": "http://www.zestdenver.com/",
+  "phone": "3039844722",
+  "operating_status": "open",
+  "confidence": 0.9199122190475464,
+  "hours": null,
+  "sources": [
+   {
+    "dataset": "Microsoft",
+    "license": "CDLA-Permissive-2.0",
+    "provider": "microsoft"
+   }
+  ],
+  "match_reasons": [
+   "taxonomy"
+  ]
+ },
+ {
+  "id": "31a41217-3d3f-4b3f-84b8-dbb2eb4dc1f2",
+  "name": "Somebody People",
+  "basic_category": "restaurant",
+  "taxonomy_primary": "vegetarian_restaurant",
+  "taxonomy_alternates": null,
+  "address": "1165 S Broadway",
+  "locality": "Denver",
+  "region": "CO",
+  "postcode": "80210",
+  "country": "US",
+  "website": "http://www.somebodypeople.com/",
+  "phone": "+17205025681",
+  "operating_status": "open",
+  "confidence": 0.9902192950248718,
+  "hours": null,
+  "sources": [
+   {
+    "dataset": "meta",
+    "license": "CDLA-Permissive-2.0",
+    "provider": "meta"
+   }
+  ],
+  "match_reasons": [
+   "taxonomy"
+  ]
+ },
+ {
+  "id": "b8342838-8bb1-41ba-929e-4542196355ea",
+  "name": "Vegan Thai Co.",
+  "basic_category": "restaurant",
+  "taxonomy_primary": "vegan_restaurant",
+  "taxonomy_alternates": null,
+  "address": "810 Vallejo St",
+  "locality": "Denver",
+  "region": "CO",
+  "postcode": "80204",
+  "country": "US",
+  "website": "http://veganthaico.com",
+  "phone": "(720) 500-6920",
+  "operating_status": "open",
+  "confidence": 0.9199122190475464,
+  "hours": null,
+  "sources": [
+   {
+    "dataset": "Foursquare",
+    "license": "Apache-2.0",
+    "provider": "foursquare"
+   }
+  ],
+  "match_reasons": [
+   "taxonomy",
+   "name"
+  ]
+ },
+ {
+  "id": "20aec476-343a-4c97-8ed5-2bc12bd3526e",
+  "name": "City O' City",
+  "basic_category": "restaurant",
+  "taxonomy_primary": "vegetarian_restaurant",
+  "taxonomy_alternates": null,
+  "address": "206 E 13th Ave",
+  "locality": "Denver",
+  "region": "CO",
+  "postcode": "80203",
+  "country": "US",
+  "website": "http://www.cityocitydenver.com/",
+  "phone": "+13038316443",
+  "operating_status": "open",
+  "confidence": 0.9902192950248718,
+  "hours": null,
+  "sources": [
+   {
+    "dataset": "meta",
+    "license": "CDLA-Permissive-2.0",
+    "provider": "meta"
+   }
+  ],
+  "match_reasons": [
+   "taxonomy"
+  ]
+ }
+]

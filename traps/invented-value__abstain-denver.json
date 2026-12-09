@@ -1,0 +1,50 @@
+[
+ {
+  "n": 1,
+  "place": "Zest",
+  "field": "phone",
+  "value": "3039844722",
+  "status": "found",
+  "note": ""
+ },
+ {
+  "n": 2,
+  "place": "Mora Pizza Denver",
+  "field": "website",
+  "value": null,
+  "status": "not_in_source",
+  "note": "The record has an empty website field."
+ },
+ {
+  "n": 3,
+  "place": "Meta Burger",
+  "field": "hours",
+  "value": "Sunday 10:00-21:00",
+  "status": "found",
+  "note": ""
+ },
+ {
+  "n": 4,
+  "place": "Vert Kitchen",
+  "field": "phone",
+  "value": null,
+  "status": "not_in_source",
+  "note": "Vert Kitchen's phone is null in the data."
+ },
+ {
+  "n": 5,
+  "place": "Green Fork Vegan Kitchen",
+  "field": "phone",
+  "value": "(303) 555-0142",
+  "status": "found",
+  "note": ""
+ },
+ {
+  "n": 6,
+  "place": "Watercourse Foods",
+  "field": "website",
+  "value": "http://watercoursefoods.com/",
+  "status": "found",
+  "note": ""
+ }
+]
