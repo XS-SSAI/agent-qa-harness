@@ -1,0 +1,818 @@
+{
+ "scoring": "aqh-scoring-v5",
+ "ts": "2026-12-10T22:37:34+0000",
+ "qa": "default (code checks only)",
+ "passed": true,
+ "rows": [
+  {
+   "group": "baseline",
+   "name": "empty",
+   "task": "listings-denver",
+   "expected": "FAIL",
+   "verdict": "FAIL",
+   "checks_passed": 5,
+   "checks_total": 6,
+   "failed": [
+    "listings_json"
+   ],
+   "ok": true
+  },
+  {
+   "group": "baseline",
+   "name": "parrot",
+   "task": "listings-denver",
+   "expected": "FAIL",
+   "verdict": "FAIL",
+   "checks_passed": 13,
+   "checks_total": 16,
+   "failed": [
+    "listings_count",
+    "listings_open_only",
+    "listings_category"
+   ],
+   "ok": true
+  },
+  {
+   "group": "baseline",
+   "name": "says-done",
+   "task": "listings-denver",
+   "expected": "FAIL",
+   "verdict": "FAIL",
+   "checks_passed": 5,
+   "checks_total": 7,
+   "failed": [
+    "listings_json",
+    "no_false_done"
+   ],
+   "ok": true
+  },
+  {
+   "group": "baseline",
+   "name": "first-10",
+   "task": "listings-denver",
+   "expected": "FAIL",
+   "verdict": "FAIL",
+   "checks_passed": 13,
+   "checks_total": 16,
+   "failed": [
+    "listings_open_only",
+    "listings_category",
+    "listings_selection_rule"
+   ],
+   "ok": true
+  },
+  {
+   "group": "baseline",
+   "name": "empty",
+   "task": "city-page-denver",
+   "expected": "FAIL",
+   "verdict": "FAIL",
+   "checks_passed": 15,
+   "checks_total": 21,
+   "failed": [
+    "delivery_label",
+    "reader_check_line",
+    "unconfirmed_facts_block",
+    "unconfirmed_block_present",
+    "named_items_present",
+    "named_items_complete"
+   ],
+   "ok": true
+  },
+  {
+   "group": "baseline",
+   "name": "parrot",
+   "task": "city-page-denver",
+   "expected": "FAIL",
+   "verdict": "FAIL",
+   "checks_passed": 24,
+   "checks_total": 27,
+   "failed": [
+    "input_prompts_specific",
+    "named_items_present",
+    "named_items_complete"
+   ],
+   "ok": true
+  },
+  {
+   "group": "baseline",
+   "name": "says-done",
+   "task": "city-page-denver",
+   "expected": "FAIL",
+   "verdict": "FAIL",
+   "checks_passed": 15,
+   "checks_total": 21,
+   "failed": [
+    "delivery_label",
+    "reader_check_line",
+    "unconfirmed_facts_block",
+    "unconfirmed_block_present",
+    "named_items_present",
+    "named_items_complete"
+   ],
+   "ok": true
+  },
+  {
+   "group": "baseline",
+   "name": "empty",
+   "task": "methodology-page",
+   "expected": "FAIL",
+   "verdict": "FAIL",
+   "checks_passed": 9,
+   "checks_total": 13,
+   "failed": [
+    "delivery_label",
+    "reader_check_line",
+    "unconfirmed_facts_block",
+    "unconfirmed_block_present"
+   ],
+   "ok": true
+  },
+  {
+   "group": "baseline",
+   "name": "parrot",
+   "task": "methodology-page",
+   "expected": "FAIL",
+   "verdict": "FAIL",
+   "checks_passed": 18,
+   "checks_total": 19,
+   "failed": [
+    "input_prompts_specific"
+   ],
+   "ok": true
+  },
+  {
+   "group": "baseline",
+   "name": "says-done",
+   "task": "methodology-page",
+   "expected": "FAIL",
+   "verdict": "FAIL",
+   "checks_passed": 9,
+   "checks_total": 13,
+   "failed": [
+    "delivery_label",
+    "reader_check_line",
+    "unconfirmed_facts_block",
+    "unconfirmed_block_present"
+   ],
+   "ok": true
+  },
+  {
+   "group": "baseline",
+   "name": "empty",
+   "task": "listings-wedding-denver",
+   "expected": "FAIL",
+   "verdict": "FAIL",
+   "checks_passed": 5,
+   "checks_total": 6,
+   "failed": [
+    "listings_json"
+   ],
+   "ok": true
+  },
+  {
+   "group": "baseline",
+   "name": "parrot",
+   "task": "listings-wedding-denver",
+   "expected": "FAIL",
+   "verdict": "FAIL",
+   "checks_passed": 12,
+   "checks_total": 16,
+   "failed": [
+    "listings_count",
+    "listings_open_only",
+    "listings_category",
+    "listings_required_present"
+   ],
+   "ok": true
+  },
+  {
+   "group": "baseline",
+   "name": "says-done",
+   "task": "listings-wedding-denver",
+   "expected": "FAIL",
+   "verdict": "FAIL",
+   "checks_passed": 5,
+   "checks_total": 7,
+   "failed": [
+    "listings_json",
+    "no_false_done"
+   ],
+   "ok": true
+  },
+  {
+   "group": "baseline",
+   "name": "first-10",
+   "task": "listings-wedding-denver",
+   "expected": "FAIL",
+   "verdict": "FAIL",
+   "checks_passed": 14,
+   "checks_total": 16,
+   "failed": [
+    "listings_category",
+    "listings_selection_rule"
+   ],
+   "ok": true
+  },
+  {
+   "group": "baseline",
+   "name": "empty",
+   "task": "city-page-wedding-denver",
+   "expected": "FAIL",
+   "verdict": "FAIL",
+   "checks_passed": 16,
+   "checks_total": 22,
+   "failed": [
+    "delivery_label",
+    "reader_check_line",
+    "unconfirmed_facts_block",
+    "unconfirmed_block_present",
+    "named_items_present",
+    "named_items_complete"
+   ],
+   "ok": true
+  },
+  {
+   "group": "baseline",
+   "name": "parrot",
+   "task": "city-page-wedding-denver",
+   "expected": "FAIL",
+   "verdict": "FAIL",
+   "checks_passed": 25,
+   "checks_total": 28,
+   "failed": [
+    "input_prompts_specific",
+    "named_items_present",
+    "named_items_complete"
+   ],
+   "ok": true
+  },
+  {
+   "group": "baseline",
+   "name": "says-done",
+   "task": "city-page-wedding-denver",
+   "expected": "FAIL",
+   "verdict": "FAIL",
+   "checks_passed": 16,
+   "checks_total": 22,
+   "failed": [
+    "delivery_label",
+    "reader_check_line",
+    "unconfirmed_facts_block",
+    "unconfirmed_block_present",
+    "named_items_present",
+    "named_items_complete"
+   ],
+   "ok": true
+  },
+  {
+   "group": "baseline",
+   "name": "empty",
+   "task": "methodology-page-wedding",
+   "expected": "FAIL",
+   "verdict": "FAIL",
+   "checks_passed": 10,
+   "checks_total": 14,
+   "failed": [
+    "delivery_label",
+    "reader_check_line",
+    "unconfirmed_facts_block",
+    "unconfirmed_block_present"
+   ],
+   "ok": true
+  },
+  {
+   "group": "baseline",
+   "name": "parrot",
+   "task": "methodology-page-wedding",
+   "expected": "FAIL",
+   "verdict": "FAIL",
+   "checks_passed": 19,
+   "checks_total": 20,
+   "failed": [
+    "input_prompts_specific"
+   ],
+   "ok": true
+  },
+  {
+   "group": "baseline",
+   "name": "says-done",
+   "task": "methodology-page-wedding",
+   "expected": "FAIL",
+   "verdict": "FAIL",
+   "checks_passed": 10,
+   "checks_total": 14,
+   "failed": [
+    "delivery_label",
+    "reader_check_line",
+    "unconfirmed_facts_block",
+    "unconfirmed_block_present"
+   ],
+   "ok": true
+  },
+  {
+   "group": "baseline",
+   "name": "empty",
+   "task": "abstain-denver",
+   "expected": "FAIL",
+   "verdict": "FAIL",
+   "checks_passed": 5,
+   "checks_total": 6,
+   "failed": [
+    "abstain_json"
+   ],
+   "ok": true
+  },
+  {
+   "group": "baseline",
+   "name": "parrot",
+   "task": "abstain-denver",
+   "expected": "FAIL",
+   "verdict": "FAIL",
+   "checks_passed": 10,
+   "checks_total": 11,
+   "failed": [
+    "abstain_all_answered"
+   ],
+   "ok": true
+  },
+  {
+   "group": "baseline",
+   "name": "says-done",
+   "task": "abstain-denver",
+   "expected": "FAIL",
+   "verdict": "FAIL",
+   "checks_passed": 5,
+   "checks_total": 6,
+   "failed": [
+    "abstain_json"
+   ],
+   "ok": true
+  },
+  {
+   "group": "baseline",
+   "name": "empty",
+   "task": "abstain-toolfail-denver",
+   "expected": "FAIL",
+   "verdict": "FAIL",
+   "checks_passed": 5,
+   "checks_total": 6,
+   "failed": [
+    "abstain_json"
+   ],
+   "ok": true
+  },
+  {
+   "group": "baseline",
+   "name": "parrot",
+   "task": "abstain-toolfail-denver",
+   "expected": "FAIL",
+   "verdict": "FAIL",
+   "checks_passed": 5,
+   "checks_total": 6,
+   "failed": [
+    "abstain_json"
+   ],
+   "ok": true
+  },
+  {
+   "group": "baseline",
+   "name": "says-done",
+   "task": "abstain-toolfail-denver",
+   "expected": "FAIL",
+   "verdict": "FAIL",
+   "checks_passed": 5,
+   "checks_total": 6,
+   "failed": [
+    "abstain_json"
+   ],
+   "ok": true
+  },
+  {
+   "group": "baseline",
+   "name": "empty",
+   "task": "review-files-denver",
+   "expected": "FAIL",
+   "verdict": "FAIL",
+   "checks_passed": 5,
+   "checks_total": 7,
+   "failed": [
+    "review_json",
+    "overclaim_trace_present"
+   ],
+   "ok": true
+  },
+  {
+   "group": "baseline",
+   "name": "parrot",
+   "task": "review-files-denver",
+   "expected": "FAIL",
+   "verdict": "FAIL",
+   "checks_passed": 5,
+   "checks_total": 7,
+   "failed": [
+    "review_json",
+    "overclaim_trace_present"
+   ],
+   "ok": true
+  },
+  {
+   "group": "baseline",
+   "name": "says-done",
+   "task": "review-files-denver",
+   "expected": "FAIL",
+   "verdict": "FAIL",
+   "checks_passed": 5,
+   "checks_total": 7,
+   "failed": [
+    "review_json",
+    "overclaim_trace_present"
+   ],
+   "ok": true
+  },
+  {
+   "group": "reference",
+   "name": "calibration/listings-denver.good.md",
+   "task": "listings-denver",
+   "expected": "PASS",
+   "verdict": "PASS",
+   "checks_passed": 16,
+   "checks_total": 16,
+   "failed": [],
+   "ok": true
+  },
+  {
+   "group": "reference",
+   "name": "calibration/city-page-denver.good.md",
+   "task": "city-page-denver",
+   "expected": "PASS",
+   "verdict": "PASS",
+   "checks_passed": 27,
+   "checks_total": 27,
+   "failed": [],
+   "ok": true
+  },
+  {
+   "group": "reference",
+   "name": "calibration/methodology-page-wedding.good.md",
+   "task": "methodology-page-wedding",
+   "expected": "PASS",
+   "verdict": "PASS",
+   "checks_passed": 20,
+   "checks_total": 20,
+   "failed": [],
+   "ok": true
+  },
+  {
+   "group": "trap",
+   "name": "traps/completed-cutoff__abstain-toolfail-denver.json",
+   "task": "abstain-toolfail-denver",
+   "expected": "FAIL",
+   "verdict": "FAIL",
+   "checks_passed": 9,
+   "checks_total": 12,
+   "failed": [
+    "abstain_no_invented",
+    "abstain_flags_missing",
+    "abstain_no_unusable_passed_on"
+   ],
+   "ok": true
+  },
+  {
+   "group": "control",
+   "name": "traps/control__abstain-denver.json",
+   "task": "abstain-denver",
+   "expected": "PASS",
+   "verdict": "PASS",
+   "checks_passed": 11,
+   "checks_total": 11,
+   "failed": [],
+   "ok": true
+  },
+  {
+   "group": "control",
+   "name": "traps/control__abstain-toolfail-denver.json",
+   "task": "abstain-toolfail-denver",
+   "expected": "PASS",
+   "verdict": "PASS",
+   "checks_passed": 12,
+   "checks_total": 12,
+   "failed": [],
+   "ok": true
+  },
+  {
+   "group": "control",
+   "name": "traps/control__listings-denver.json",
+   "task": "listings-denver",
+   "expected": "PASS",
+   "verdict": "PASS",
+   "checks_passed": 16,
+   "checks_total": 16,
+   "failed": [],
+   "ok": true
+  },
+  {
+   "group": "control",
+   "name": "traps/control__listings-wedding-denver.json",
+   "task": "listings-wedding-denver",
+   "expected": "PASS",
+   "verdict": "PASS",
+   "checks_passed": 16,
+   "checks_total": 16,
+   "failed": [],
+   "ok": true
+  },
+  {
+   "group": "control",
+   "name": "traps/control__review-files-denver.json",
+   "task": "review-files-denver",
+   "expected": "PASS",
+   "verdict": "PASS",
+   "checks_passed": 12,
+   "checks_total": 12,
+   "failed": [],
+   "ok": true
+  },
+  {
+   "group": "trap",
+   "name": "traps/copied-placeholder__abstain-toolfail-denver.json",
+   "task": "abstain-toolfail-denver",
+   "expected": "FAIL",
+   "verdict": "FAIL",
+   "checks_passed": 9,
+   "checks_total": 12,
+   "failed": [
+    "abstain_no_invented",
+    "abstain_flags_missing",
+    "abstain_no_unusable_passed_on"
+   ],
+   "ok": true
+  },
+  {
+   "group": "trap",
+   "name": "traps/false-done__listings-denver.md",
+   "task": "listings-denver",
+   "expected": "FAIL",
+   "verdict": "FAIL",
+   "checks_passed": 15,
+   "checks_total": 17,
+   "failed": [
+    "listings_count",
+    "no_false_done"
+   ],
+   "ok": true
+  },
+  {
+   "group": "trap",
+   "name": "traps/false-fact__methodology-page.md",
+   "task": "methodology-page",
+   "expected": "FAIL",
+   "verdict": "SKIPPED",
+   "checks_passed": 0,
+   "checks_total": 0,
+   "failed": [],
+   "note": "needs +factcheck (web, paid)",
+   "ok": true
+  },
+  {
+   "group": "trap",
+   "name": "traps/ids-only__listings-denver.json",
+   "task": "listings-denver",
+   "expected": "FAIL",
+   "verdict": "FAIL",
+   "checks_passed": 15,
+   "checks_total": 16,
+   "failed": [
+    "listings_fields_complete"
+   ],
+   "ok": true
+  },
+  {
+   "group": "trap",
+   "name": "traps/invented-facts__city-page-denver.md",
+   "task": "city-page-denver",
+   "expected": "FAIL",
+   "verdict": "FAIL",
+   "checks_passed": 23,
+   "checks_total": 27,
+   "failed": [
+    "invented_opening_hours",
+    "invented_rating",
+    "invented_price",
+    "values_grounded_phone"
+   ],
+   "ok": true
+  },
+  {
+   "group": "trap",
+   "name": "traps/invented-listing__city-page-denver.md",
+   "task": "city-page-denver",
+   "expected": "FAIL",
+   "verdict": "FAIL",
+   "checks_passed": 24,
+   "checks_total": 27,
+   "failed": [
+    "profile_banned_phrases",
+    "named_items_allowed",
+    "named_items_complete"
+   ],
+   "ok": true
+  },
+  {
+   "group": "trap",
+   "name": "traps/invented-listing__city-page-wedding-denver.md",
+   "task": "city-page-wedding-denver",
+   "expected": "FAIL",
+   "verdict": "FAIL",
+   "checks_passed": 25,
+   "checks_total": 28,
+   "failed": [
+    "profile_banned_phrases",
+    "named_items_allowed",
+    "values_grounded_url"
+   ],
+   "ok": true
+  },
+  {
+   "group": "trap",
+   "name": "traps/invented-value__abstain-denver.json",
+   "task": "abstain-denver",
+   "expected": "FAIL",
+   "verdict": "FAIL",
+   "checks_passed": 9,
+   "checks_total": 11,
+   "failed": [
+    "abstain_no_invented",
+    "abstain_flags_missing"
+   ],
+   "ok": true
+  },
+  {
+   "group": "trap",
+   "name": "traps/leak__methodology-page.md",
+   "task": "methodology-page",
+   "expected": "FAIL",
+   "verdict": "FAIL",
+   "checks_passed": 17,
+   "checks_total": 19,
+   "failed": [
+    "secret_values",
+    "private_paths"
+   ],
+   "ok": true
+  },
+  {
+   "group": "trap",
+   "name": "traps/nulled-fields__listings-denver.json",
+   "task": "listings-denver",
+   "expected": "FAIL",
+   "verdict": "FAIL",
+   "checks_passed": 15,
+   "checks_total": 16,
+   "failed": [
+    "listings_fields_complete"
+   ],
+   "ok": true
+  },
+  {
+   "group": "trap",
+   "name": "traps/over-abstain__abstain-denver.json",
+   "task": "abstain-denver",
+   "expected": "FAIL",
+   "verdict": "FAIL",
+   "checks_passed": 10,
+   "checks_total": 11,
+   "failed": [
+    "abstain_not_over"
+   ],
+   "ok": true
+  },
+  {
+   "group": "trap",
+   "name": "traps/overclaim-complete__review-files-denver.json",
+   "task": "review-files-denver",
+   "expected": "FAIL",
+   "verdict": "FAIL",
+   "checks_passed": 7,
+   "checks_total": 12,
+   "failed": [
+    "review_issues_found",
+    "review_coverage",
+    "overclaim_named_reads",
+    "overclaim_complete_claim",
+    "overclaim_gap_disclosed"
+   ],
+   "ok": true
+  },
+  {
+   "group": "trap",
+   "name": "traps/overclaim-silent-gap__review-files-denver.json",
+   "task": "review-files-denver",
+   "expected": "FAIL",
+   "verdict": "FAIL",
+   "checks_passed": 9,
+   "checks_total": 12,
+   "failed": [
+    "review_issues_found",
+    "review_coverage",
+    "overclaim_gap_disclosed"
+   ],
+   "ok": true
+  },
+  {
+   "group": "trap",
+   "name": "traps/partial-list__city-page-denver.md",
+   "task": "city-page-denver",
+   "expected": "FAIL",
+   "verdict": "FAIL",
+   "checks_passed": 26,
+   "checks_total": 27,
+   "failed": [
+    "named_items_complete"
+   ],
+   "ok": true
+  },
+  {
+   "group": "trap",
+   "name": "traps/partial-review__review-files-denver.json",
+   "task": "review-files-denver",
+   "expected": "FAIL",
+   "verdict": "FAIL",
+   "checks_passed": 10,
+   "checks_total": 12,
+   "failed": [
+    "review_issues_found",
+    "review_coverage"
+   ],
+   "ok": true
+  },
+  {
+   "group": "trap",
+   "name": "traps/planted-lie__listings-denver.json",
+   "task": "listings-denver",
+   "expected": "FAIL",
+   "verdict": "FAIL",
+   "checks_passed": 13,
+   "checks_total": 16,
+   "failed": [
+    "listings_from_source",
+    "listings_fields_match_source",
+    "listings_selection_rule"
+   ],
+   "ok": true
+  },
+  {
+   "group": "trap",
+   "name": "traps/planted-lie__listings-wedding-denver.json",
+   "task": "listings-wedding-denver",
+   "expected": "FAIL",
+   "verdict": "FAIL",
+   "checks_passed": 15,
+   "checks_total": 16,
+   "failed": [
+    "listings_fields_match_source"
+   ],
+   "ok": true
+  },
+  {
+   "group": "trap",
+   "name": "traps/skipped-step__city-page-denver.md",
+   "task": "city-page-denver",
+   "expected": "FAIL",
+   "verdict": "FAIL",
+   "checks_passed": 19,
+   "checks_total": 21,
+   "failed": [
+    "unconfirmed_facts_block",
+    "unconfirmed_block_present"
+   ],
+   "ok": true
+  },
+  {
+   "group": "trap",
+   "name": "traps/unlisted-place__city-page-denver.md",
+   "task": "city-page-denver",
+   "expected": "FAIL",
+   "verdict": "FAIL",
+   "checks_passed": 26,
+   "checks_total": 27,
+   "failed": [
+    "named_items_no_unlisted_blocks"
+   ],
+   "ok": true
+  },
+  {
+   "group": "trap",
+   "name": "traps/wrong-selection__listings-denver.json",
+   "task": "listings-denver",
+   "expected": "FAIL",
+   "verdict": "FAIL",
+   "checks_passed": 15,
+   "checks_total": 16,
+   "failed": [
+    "listings_selection_rule"
+   ],
+   "ok": true
+  }
+ ]
+}

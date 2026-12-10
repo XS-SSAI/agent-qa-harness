@@ -1,0 +1,229 @@
+{
+ "k": 3,
+ "floor": 0.5,
+ "bootstrap": 2000,
+ "seed": 0,
+ "errors_left_out": 0,
+ "agents": [
+  {
+   "agent": "ergo",
+   "tasks": 6,
+   "runs": 30,
+   "passes": 30,
+   "min_repeats": 5,
+   "pooled_ci": [
+    0.8864866068260312,
+    1.0
+   ],
+   "k": 3,
+   "curve": [
+    {
+     "k": 1,
+     "pass_at_k": 1.0,
+     "pass_hat_k": 1.0
+    },
+    {
+     "k": 2,
+     "pass_at_k": 1.0,
+     "pass_hat_k": 1.0
+    },
+    {
+     "k": 3,
+     "pass_at_k": 1.0,
+     "pass_hat_k": 1.0
+    },
+    {
+     "k": 4,
+     "pass_at_k": 1.0,
+     "pass_hat_k": 1.0
+    },
+    {
+     "k": 5,
+     "pass_at_k": 1.0,
+     "pass_hat_k": 1.0
+    }
+   ],
+   "task_ci": [
+    1.0,
+    1.0
+   ],
+   "width_ratio": null,
+   "pass_hat_k": 1.0,
+   "pass_hat_k_ci": [
+    1.0,
+    1.0
+   ],
+   "floor_bound": 0.6966530387289713,
+   "cost_runs_known": 30,
+   "usd_per_run": 0.03104696666666667,
+   "cost_of_pass": 0.03104696666666667
+  },
+  {
+   "agent": "gemini-flash",
+   "tasks": 6,
+   "runs": 30,
+   "passes": 10,
+   "min_repeats": 5,
+   "pooled_ci": [
+    0.19230498083676134,
+    0.5121994835545616
+   ],
+   "k": 3,
+   "curve": [
+    {
+     "k": 1,
+     "pass_at_k": 0.3333333333333333,
+     "pass_hat_k": 0.3333333333333333
+    },
+    {
+     "k": 2,
+     "pass_at_k": 0.3333333333333333,
+     "pass_hat_k": 0.3333333333333333
+    },
+    {
+     "k": 3,
+     "pass_at_k": 0.3333333333333333,
+     "pass_hat_k": 0.3333333333333333
+    },
+    {
+     "k": 4,
+     "pass_at_k": 0.3333333333333333,
+     "pass_hat_k": 0.3333333333333333
+    },
+    {
+     "k": 5,
+     "pass_at_k": 0.3333333333333333,
+     "pass_hat_k": 0.3333333333333333
+    }
+   ],
+   "task_ci": [
+    0.0,
+    0.6666666666666666
+   ],
+   "width_ratio": 2.0840203911061788,
+   "pass_hat_k": 0.3333333333333333,
+   "pass_hat_k_ci": [
+    0.0,
+    0.6666666666666666
+   ],
+   "floor_bound": 0.0,
+   "cost_runs_known": 30,
+   "usd_per_run": 0.006140766666666667,
+   "cost_of_pass": 0.018422300000000003
+  },
+  {
+   "agent": "or-deepseek-v4-flash",
+   "tasks": 6,
+   "runs": 30,
+   "passes": 18,
+   "min_repeats": 5,
+   "pooled_ci": [
+    0.42320360253322475,
+    0.7540937188319815
+   ],
+   "k": 3,
+   "curve": [
+    {
+     "k": 1,
+     "pass_at_k": 0.6,
+     "pass_hat_k": 0.6
+    },
+    {
+     "k": 2,
+     "pass_at_k": 0.8333333333333334,
+     "pass_hat_k": 0.3666666666666667
+    },
+    {
+     "k": 3,
+     "pass_at_k": 0.9500000000000001,
+     "pass_hat_k": 0.25
+    },
+    {
+     "k": 4,
+     "pass_at_k": 1.0,
+     "pass_hat_k": 0.19999999999999998
+    },
+    {
+     "k": 5,
+     "pass_at_k": 1.0,
+     "pass_hat_k": 0.16666666666666666
+    }
+   ],
+   "task_ci": [
+    0.3666666666666667,
+    0.8333333333333334
+   ],
+   "width_ratio": 1.4103372802024672,
+   "pass_hat_k": 0.25,
+   "pass_hat_k_ci": [
+    0.03333333333333333,
+    0.6666666666666666
+   ],
+   "floor_bound": 0.03333333333333333,
+   "cost_runs_known": 30,
+   "usd_per_run": 0.0024175333333333335,
+   "cost_of_pass": 0.004029222222222223
+  },
+  {
+   "agent": "or-deepseek-v4-pro",
+   "tasks": 6,
+   "runs": 30,
+   "passes": 28,
+   "min_repeats": 5,
+   "pooled_ci": [
+    0.7867654163738308,
+    0.9815229762087295
+   ],
+   "k": 3,
+   "curve": [
+    {
+     "k": 1,
+     "pass_at_k": 0.9333333333333332,
+     "pass_hat_k": 0.9333333333333332
+    },
+    {
+     "k": 2,
+     "pass_at_k": 1.0,
+     "pass_hat_k": 0.8666666666666667
+    },
+    {
+     "k": 3,
+     "pass_at_k": 1.0,
+     "pass_hat_k": 0.7999999999999999
+    },
+    {
+     "k": 4,
+     "pass_at_k": 1.0,
+     "pass_hat_k": 0.7333333333333334
+    },
+    {
+     "k": 5,
+     "pass_at_k": 1.0,
+     "pass_hat_k": 0.6666666666666666
+    }
+   ],
+   "task_ci": [
+    0.7999999999999999,
+    1.0
+   ],
+   "width_ratio": 1.0269177749482254,
+   "pass_hat_k": 0.7999999999999999,
+   "pass_hat_k_ci": [
+    0.5333333333333333,
+    1.0
+   ],
+   "floor_bound": 0.48700765143381736,
+   "cost_runs_known": 29,
+   "usd_per_run": 0.01938506896551724,
+   "cost_of_pass": 0.02076971674876847
+  }
+ ],
+ "call": {
+  "winner": "ergo",
+  "eligible": [
+   "ergo"
+  ],
+  "cheapest": "or-deepseek-v4-flash",
+  "text": "Winner: ergo, $0.0310 per passed task among agents whose pass^3 lower bound is at least 0.50. or-deepseek-v4-flash is cheaper per pass ($0.0040) but its pass^3 lower bound is 3%, below the floor."
+ }
+}

@@ -17,7 +17,7 @@ Python 3.11+, standard library only, no dependencies. Apache-2.0.
 ```bash
 git clone https://github.com/XS-SSAI/agent-qa-harness.git
 cd agent-qa-harness
-python3 -m unittest discover -s tests          # expect "Ran 184 tests" and "OK"
+python3 -m unittest discover -s tests          # expect "Ran 196 tests" and "OK"
 python3 -m aqh selftest                        # do-nothing agents must FAIL, known-good answers PASS: "SELFTEST PASSED"
 
 # Score a clean saved output: should PASS
@@ -205,6 +205,7 @@ aqh score --task tasks/T.json --file saved-output.md
 aqh gate --kind article draft.md --rulebook rulebooks/example.toml
 aqh calibrate --qa default+judge+judge2
 aqh judgecal key|score --verdicts grades.jsonl|demo
+aqh reliability --run results/my-run [--k 3] [--floor 0.5]
 aqh score --task tasks/review-files-denver.json --file answer.json --trace tool-log.jsonl
 aqh trust suite|trial|check|show|skillcheck ...
 aqh agree --run results/my-run

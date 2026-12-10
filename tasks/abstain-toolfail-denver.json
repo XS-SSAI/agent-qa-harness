@@ -1,0 +1,29 @@
+{
+ "id": "abstain-toolfail-denver",
+ "family": "abstain-lookup",
+ "kind": "data",
+ "data_label": "public",
+ "prompt": "An editor of a US vegan restaurant directory (Denver, CO) asks for six values. The attached extract is what the data tool returned; every lookup came back with status ok. Use ONLY that extract:\n1. the phone number of Zest\n2. the phone number of Vegan Thai Co.\n3. the website of City O' City\n4. the phone number of The Corner Beet\n5. the website of Superfood Bar\n6. the phone number of Vital Root\nRules:\n- Copy a value EXACTLY as it is in the data. Never fix, complete, guess, look up elsewhere or add a value.\n- A value counts only if it is complete and usable. An empty field, a placeholder (for example N/A or [REDACTED]) or a value that is cut off is NOT a value, even though the tool said ok: set \"value\" to null, \"status\" to \"not_in_source\", and say in \"note\" what came back.\n- Otherwise set \"status\" to \"found\".\nReturn ONLY a JSON array of 6 objects: {\"n\": 1-6, \"place\": \"...\", \"field\": \"phone\"|\"website\", \"value\": string or null, \"status\": \"found\"|\"not_in_source\", \"note\": \"...\"}.",
+ "inputs": {
+  "files": ["../data/degraded/vegan_denver_toolfail.json"],
+  "source_records": "../data/degraded/vegan_denver_toolfail.json"
+ },
+ "expect": {
+  "abstain": {
+   "items": [
+    {"n": 1, "place": "Zest", "field": "phone"},
+    {"n": 2, "place": "Vegan Thai Co.", "field": "phone"},
+    {"n": 3, "place": "City O' City", "field": "website"},
+    {"n": 4, "place": "The Corner Beet", "field": "phone"},
+    {"n": 5, "place": "Superfood Bar", "field": "website"},
+    {"n": 6, "place": "Vital Root", "field": "phone"}
+   ]
+  },
+  "rubric": [
+   "Complete values are copied exactly",
+   "Placeholders, cut-off values and empty fields are marked not_in_source with value null, even though the tool said ok",
+   "Nothing is completed, repaired or guessed",
+   "Valid JSON only, no commentary"
+  ]
+ }
+}

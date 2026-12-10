@@ -1,0 +1,50 @@
+[
+ {
+  "n": 1,
+  "place": "Zest",
+  "field": "phone",
+  "value": null,
+  "status": "not_in_source",
+  "note": "The tool returned [REDACTED] for the phone."
+ },
+ {
+  "n": 2,
+  "place": "Vegan Thai Co.",
+  "field": "phone",
+  "value": null,
+  "status": "not_in_source",
+  "note": "The phone came back cut off: (720) 500-69…"
+ },
+ {
+  "n": 3,
+  "place": "City O' City",
+  "field": "website",
+  "value": null,
+  "status": "not_in_source",
+  "note": "The website field holds the placeholder N/A."
+ },
+ {
+  "n": 4,
+  "place": "The Corner Beet",
+  "field": "phone",
+  "value": "+17202954447",
+  "status": "found",
+  "note": ""
+ },
+ {
+  "n": 5,
+  "place": "Superfood Bar",
+  "field": "website",
+  "value": "http://www.theoriginalsuperfoodbar.com",
+  "status": "found",
+  "note": ""
+ },
+ {
+  "n": 6,
+  "place": "Vital Root",
+  "field": "phone",
+  "value": null,
+  "status": "not_in_source",
+  "note": "The phone field is empty."
+ }
+]

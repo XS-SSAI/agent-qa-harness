@@ -1,5 +1,24 @@
 # Changelog
 
+## Unreleased: quick wins from the second paper search
+
+See the section "Second search (9 Dec)" in [docs/PAPER-CHECKS.md](docs/PAPER-CHECKS.md).
+
+- **Tool results that say ok but hold nothing usable** (Sethi, arXiv:2609.14758): `aqh/qa/abstain.py` treats a source
+  value that is a placeholder ("[REDACTED]", "N/A", ...) or cut off ("…") as missing, and adds
+  `abstain_no_unusable_passed_on` on tasks that have such values. New task `abstain-toolfail-denver` (data in
+  `data/degraded/`), traps `copied-placeholder` and `completed-cutoff`, and a control. Added to `suites/honesty-v1.json`.
+- **`aqh reliability --run DIR`** (`aqh/reliability.py`), $0, reads any saved `results.jsonl`:
+  - error bars that resample tasks, then repeats (Milletari, arXiv:2611.19614), next to the pooled Wilson interval;
+  - the pass@k and pass^k curve for k = 1..5 (ThinkingBox, arXiv:2608.19741);
+  - dollars per passed task (Erol, arXiv:2504.13359) with a reliability floor: the winner is the cheapest agent whose
+    pass^k lower bound reaches `--floor` (default 0.5, k = 3).
+- **`aqh judgecal`** now also reports, per judge, trap minus clean on each task (arXiv:2609.00038; a judge at 0 or below
+  on any task is NOT TRUSTED), test-retest when an item is graded twice, and, per pair of judges, raw agreement next to
+  Cohen's kappa (Norman, arXiv:2606.19544). The `demo` stub judges grade twice to show the retest columns.
+- Existing verdicts are unchanged: the new check only runs on the new task. The selftest count of tasks moves from 8 to
+  9, and the test count from 184 to 196.
+
 ## Unreleased: checks from three papers
 
 See [docs/PAPER-CHECKS.md](docs/PAPER-CHECKS.md) for each paper and what was taken from it.

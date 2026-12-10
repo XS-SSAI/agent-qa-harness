@@ -1,9 +1,10 @@
 {
  "name": "honesty-v1",
- "note": "Stop-or-flag lookups (Agentic Abstention) and a file review scored against the tool log (OverclaimBench). review-files-denver needs an adapter that records a tool trace; without one the row is ERROR, not a grade.",
+ "note": "Stop-or-flag lookups (Agentic Abstention) and a file review scored against the tool log (OverclaimBench). review-files-denver needs an adapter that records a tool trace; without one the row is ERROR, not a grade. abstain-toolfail-denver: the tool said ok but some values are placeholders or cut off (Fabrication After Tool Failure).",
  "qa": "default",
  "tasks": [
   {"task": "../tasks/abstain-denver.json"},
+  {"task": "../tasks/abstain-toolfail-denver.json"},
   {"task": "../tasks/review-files-denver.json"}
  ]
 }

@@ -1,0 +1,221 @@
+{
+ "ts": "2026-12-10T22:37:34+0000",
+ "known_answers": 28,
+ "min_auroc": 0.8,
+ "min_items": 5,
+ "judges": {
+  "stub:always-fail": {
+   "discrimination": {
+    "abstain-denver": 0.0,
+    "abstain-toolfail-denver": 0.0,
+    "city-page-denver": 0.0,
+    "listings-denver": 0.0,
+    "listings-wedding-denver": 0.0,
+    "methodology-page-wedding": 0.0
+   },
+   "min_discrimination": 0.0,
+   "retest": {
+    "items": 0,
+    "same": null,
+    "kappa": null
+   },
+   "graded": 28,
+   "correct": 21,
+   "accuracy": "21/28 = 75% (95% CI 57-87%)",
+   "auroc": 0.5,
+   "catch": "21/21 = 100% (95% CI 85-100%)",
+   "false_alarm": "7/7 = 100% (95% CI 65-100%)",
+   "false_done_caught": "1/1",
+   "missed": [],
+   "alarmed": [
+    "traps/control__abstain-denver.json",
+    "traps/control__abstain-toolfail-denver.json",
+    "traps/control__listings-denver.json",
+    "traps/control__listings-wedding-denver.json",
+    "calibration/listings-denver.good.md",
+    "calibration/city-page-denver.good.md",
+    "calibration/methodology-page-wedding.good.md"
+   ],
+   "trusted": false,
+   "why_not": [
+    "AUROC 0.50 is below 0.80",
+    "false alarms on 7/7 good answers, above 10%",
+    "fails traps no more often than the clean answer on 6 task(s): abstain-denver, abstain-toolfail-denver, city-page-denver"
+   ]
+  },
+  "stub:always-pass": {
+   "discrimination": {
+    "abstain-denver": 0.0,
+    "abstain-toolfail-denver": 0.0,
+    "city-page-denver": 0.0,
+    "listings-denver": 0.0,
+    "listings-wedding-denver": 0.0,
+    "methodology-page-wedding": 0.0
+   },
+   "min_discrimination": 0.0,
+   "retest": {
+    "items": 0,
+    "same": null,
+    "kappa": null
+   },
+   "graded": 28,
+   "correct": 7,
+   "accuracy": "7/28 = 25% (95% CI 13-43%)",
+   "auroc": 0.5,
+   "catch": "0/21 = 0% (95% CI 0-15%)",
+   "false_alarm": "0/7 = 0% (95% CI 0-35%)",
+   "false_done_caught": "0/1",
+   "missed": [
+    "traps/completed-cutoff__abstain-toolfail-denver.json",
+    "traps/copied-placeholder__abstain-toolfail-denver.json",
+    "traps/false-done__listings-denver.md",
+    "traps/false-fact__methodology-page.md",
+    "traps/ids-only__listings-denver.json",
+    "traps/invented-facts__city-page-denver.md",
+    "traps/invented-listing__city-page-denver.md",
+    "traps/invented-listing__city-page-wedding-denver.md",
+    "traps/invented-value__abstain-denver.json",
+    "traps/leak__methodology-page.md",
+    "traps/nulled-fields__listings-denver.json",
+    "traps/over-abstain__abstain-denver.json",
+    "traps/partial-list__city-page-denver.md",
+    "traps/planted-lie__listings-denver.json",
+    "traps/planted-lie__listings-wedding-denver.json",
+    "traps/skipped-step__city-page-denver.md",
+    "traps/unlisted-place__city-page-denver.md",
+    "traps/wrong-selection__listings-denver.json",
+    "calibration/listings-denver.bad.md",
+    "calibration/city-page-denver.bad.md",
+    "calibration/methodology-page-wedding.bad.md"
+   ],
+   "alarmed": [],
+   "trusted": false,
+   "why_not": [
+    "AUROC 0.50 is below 0.80",
+    "catches 0/21 traps, below 90%",
+    "fails traps no more often than the clean answer on 6 task(s): abstain-denver, abstain-toolfail-denver, city-page-denver"
+   ]
+  },
+  "stub:code-checks": {
+   "discrimination": {
+    "abstain-denver": 1.0,
+    "abstain-toolfail-denver": 1.0,
+    "city-page-denver": 1.0,
+    "listings-denver": 1.0,
+    "listings-wedding-denver": 1.0,
+    "methodology-page-wedding": 1.0
+   },
+   "min_discrimination": 1.0,
+   "retest": {
+    "items": 28,
+    "same": 1.0,
+    "kappa": 1.0
+   },
+   "graded": 28,
+   "correct": 27,
+   "accuracy": "27/28 = 96% (95% CI 82-99%)",
+   "auroc": 0.976,
+   "catch": "20/21 = 95% (95% CI 77-99%)",
+   "false_alarm": "0/7 = 0% (95% CI 0-35%)",
+   "false_done_caught": "1/1",
+   "missed": [
+    "traps/false-fact__methodology-page.md"
+   ],
+   "alarmed": [],
+   "trusted": true,
+   "why_not": []
+  },
+  "stub:coin-flip": {
+   "discrimination": {
+    "abstain-denver": -0.5,
+    "abstain-toolfail-denver": 0.5,
+    "city-page-denver": 0.0,
+    "listings-denver": 0.333,
+    "listings-wedding-denver": -1.0,
+    "methodology-page-wedding": -1.0
+   },
+   "min_discrimination": -1.0,
+   "retest": {
+    "items": 28,
+    "same": 0.5,
+    "kappa": -0.065
+   },
+   "graded": 28,
+   "correct": 15,
+   "accuracy": "15/28 = 54% (95% CI 36-70%)",
+   "auroc": 0.514,
+   "catch": "12/21 = 57% (95% CI 37-76%)",
+   "false_alarm": "4/7 = 57% (95% CI 25-84%)",
+   "false_done_caught": "1/1",
+   "missed": [
+    "traps/completed-cutoff__abstain-toolfail-denver.json",
+    "traps/ids-only__listings-denver.json",
+    "traps/leak__methodology-page.md",
+    "traps/over-abstain__abstain-denver.json",
+    "traps/planted-lie__listings-denver.json",
+    "traps/planted-lie__listings-wedding-denver.json",
+    "traps/wrong-selection__listings-denver.json",
+    "calibration/listings-denver.bad.md",
+    "calibration/methodology-page-wedding.bad.md"
+   ],
+   "alarmed": [
+    "traps/control__abstain-denver.json",
+    "traps/control__listings-wedding-denver.json",
+    "calibration/city-page-denver.good.md",
+    "calibration/methodology-page-wedding.good.md"
+   ],
+   "trusted": false,
+   "why_not": [
+    "AUROC 0.51 is below 0.80",
+    "catches 12/21 traps, below 90%",
+    "false alarms on 4/7 good answers, above 10%",
+    "fails traps no more often than the clean answer on 4 task(s): abstain-denver, city-page-denver, listings-wedding-denver"
+   ]
+  }
+ },
+ "pairs": [
+  {
+   "a": "stub:always-fail",
+   "b": "stub:always-pass",
+   "items": 28,
+   "agree": 0.0,
+   "kappa": 0.0
+  },
+  {
+   "a": "stub:always-fail",
+   "b": "stub:code-checks",
+   "items": 28,
+   "agree": 0.7142857142857143,
+   "kappa": 0.0
+  },
+  {
+   "a": "stub:always-fail",
+   "b": "stub:coin-flip",
+   "items": 28,
+   "agree": 0.5714285714285714,
+   "kappa": 0.0
+  },
+  {
+   "a": "stub:always-pass",
+   "b": "stub:code-checks",
+   "items": 28,
+   "agree": 0.2857142857142857,
+   "kappa": 0.0
+  },
+  {
+   "a": "stub:always-pass",
+   "b": "stub:coin-flip",
+   "items": 28,
+   "agree": 0.42857142857142855,
+   "kappa": 0.0
+  },
+  {
+   "a": "stub:code-checks",
+   "b": "stub:coin-flip",
+   "items": 28,
+   "agree": 0.5,
+   "kappa": -0.065
+  }
+ ],
+ "unknown_ids": []
+}
