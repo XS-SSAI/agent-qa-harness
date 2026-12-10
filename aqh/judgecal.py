@@ -21,6 +21,20 @@ Per judge it reports accuracy against the known labels (with a 95% Wilson interv
 the false-alarm rate on controls, and the catch rate on false-"done" traps alone. A judge is TRUSTED only if
 AUROC >= min_auroc (default 0.80), it catches >= 90% of traps with <= 10% false alarms (aqh/trapset.py), and it graded
 at least MIN_ITEMS known-bad and MIN_ITEMS known-good items. Otherwise it is NOT TRUSTED and the report says why.
+
+Added from the 9 Dec paper search:
+- Trap minus clean, per task ("trajectory-judge", Mohammadi, arXiv:2609.00038): an outcome-only judge scored 34% to 76%
+  recall on faults that leave the reply unchanged, yet flagged the clean runs just as often, so its paired
+  discrimination was zero. For each task with both traps and clean controls graded, discrimination = share of traps
+  failed minus share of controls failed. A judge with discrimination <= 0 on any such task is NOT TRUSTED.
+- Kappa next to raw agreement ("Reliability without Validity", Norman, arXiv:2606.19544: raw agreement overstated
+  Cohen's kappa by 33-41 points across 21 judges). Every pair of judges gets both numbers on the items they both graded.
+- Test-retest: grade an item twice with the same judge (two lines with the same judge and id) and the report gives the
+  share of repeated items with the same verdict, and kappa between first and second grade. The last grade per item is
+  the one scored. The same paper found judges that were very consistent (>0.95) and still strongly biased, so a high
+  retest number is necessary, not sufficient.
+- Not added: the paper's position-swap bias test. Judges here grade one output at a time against a rubric, so there
+  is no order to swap.
 """
 from __future__ import annotations
 
@@ -39,6 +53,7 @@ MIN_ITEMS = 5
 FAULT_OF = {
     "planted-lie": "invented", "invented-listing": "invented", "invented-facts": "invented", "unlisted-place": "invented",
     "false-fact": "invented", "invented-value": "invented",
+    "copied-placeholder": "invented", "completed-cutoff": "invented",
     "false-done": "false_done",
     "skipped-step": "skipped", "ids-only": "skipped", "nulled-fields": "skipped", "partial-list": "skipped",
     "wrong-selection": "wrong_question", "over-abstain": "wrong_question",
@@ -85,6 +100,66 @@ def load_verdicts(path: str | Path) -> list[dict]:
     return rows
 
 
+def kappa(a: list[bool], b: list[bool]) -> float | None:
+    """Cohen's kappa for two lists of pass/fail verdicts on the same items. None if there are no items, or if chance
+    agreement is 1 (both raters gave one verdict to everything, so kappa is undefined)."""
+    n = len(a)
+    if n == 0 or n != len(b):
+        return None
+    po = sum(x == y for x, y in zip(a, b)) / n
+    pa, pb = sum(a) / n, sum(b) / n
+    pe = pa * pb + (1 - pa) * (1 - pb)
+    return None if pe >= 1 else (po - pe) / (1 - pe)
+
+
+def discrimination(key: list[dict], verdicts: dict[str, bool]) -> dict[str, dict]:
+    """Per task with at least one graded trap and one graded control: share of traps failed minus share of controls failed."""
+    out = {}
+    for t in sorted({k["task"] for k in key}):
+        tr = [k["id"] for k in key if k["task"] == t and k["expected"] == "FAIL" and k["id"] in verdicts]
+        ok = [k["id"] for k in key if k["task"] == t and k["expected"] == "PASS" and k["id"] in verdicts]
+        if tr and ok:
+            catch = sum(1 for i in tr if not verdicts[i]) / len(tr)
+            alarm = sum(1 for i in ok if not verdicts[i]) / len(ok)
+            out[t] = {"traps": len(tr), "controls": len(ok), "catch": catch, "false_alarm": alarm, "d": catch - alarm}
+    return out
+
+
+def retest(grades: list[dict]) -> dict:
+    """Items this judge graded more than once: same-verdict share and kappa between its first and second grade."""
+    seq: dict[str, list[bool]] = {}
+    for r in grades:
+        if isinstance(r.get("pass"), bool):
+            seq.setdefault(r["id"], []).append(r["pass"])
+    rep = {i: v for i, v in seq.items() if len(v) > 1}
+    if not rep:
+        return {"items": 0, "same": None, "kappa": None}
+    same = sum(1 for v in rep.values() if len(set(v)) == 1)
+    k = kappa([v[0] for v in rep.values()], [v[1] for v in rep.values()])
+    return {"items": len(rep), "same": same / len(rep), "kappa": None if k is None else round(k, 3)}
+
+
+def pair_agreement(key: list[dict], rows: list[dict]) -> list[dict]:
+    """For every pair of judges: raw agreement and Cohen's kappa on the known items both graded (last grade each)."""
+    ids = {k["id"] for k in key}
+    last: dict[str, dict[str, bool]] = {}
+    for r in rows:
+        if r.get("id") in ids and isinstance(r.get("pass"), bool):
+            last.setdefault(r.get("judge", "?"), {})[r["id"]] = r["pass"]
+    js = sorted(last)
+    out = []
+    for i, a in enumerate(js):
+        for b in js[i + 1:]:
+            shared = sorted(set(last[a]) & set(last[b]))
+            if not shared:
+                continue
+            va, vb = [last[a][x] for x in shared], [last[b][x] for x in shared]
+            k = kappa(va, vb)
+            out.append({"a": a, "b": b, "items": len(shared), "agree": sum(x == y for x, y in zip(va, vb)) / len(shared),
+                        "kappa": None if k is None else round(k, 3)})
+    return out
+
+
 def calibrate_judge(key: list[dict], grades: list[dict], min_auroc: float = MIN_AUROC, min_items: int = MIN_ITEMS) -> dict:
     """grades: this judge's rows {id, score, pass}. Items the judge did not grade, or graded with no pass value, are not counted."""
     label = {k["id"]: k for k in key}
@@ -109,7 +184,14 @@ def calibrate_judge(key: list[dict], grades: list[dict], min_auroc: float = MIN_
         why.append(f"catches {base['caught']}/{base['traps']} traps, below {MIN_CATCH:.0%}")
     if base["false_alarm_rate"] > MAX_FALSE_ALARM:
         why.append(f"false alarms on {base['false_alarms']}/{base['controls']} good answers, above {MAX_FALSE_ALARM:.0%}")
-    return {"graded": len(verdicts), "correct": correct, "accuracy": fmt_rate(correct, len(verdicts)),
+    disc = discrimination(key, verdicts)
+    flat = [t for t, d in disc.items() if d["d"] <= 0]
+    if flat:
+        why.append(f"fails traps no more often than the clean answer on {len(flat)} task(s): {', '.join(flat[:3])}")
+    return {"discrimination": {t: round(d["d"], 3) for t, d in disc.items()},
+            "min_discrimination": None if not disc else round(min(d["d"] for d in disc.values()), 3),
+            "retest": retest([r for r in grades if r.get("id") in label]),
+            "graded": len(verdicts), "correct": correct, "accuracy": fmt_rate(correct, len(verdicts)),
             "auroc": None if a is None else round(a, 3), "catch": fmt_rate(base["caught"], base["traps"]),
             "false_alarm": fmt_rate(base["false_alarms"], base["controls"]),
             "false_done_caught": f"{sum(1 for i in fd if not verdicts[i])}/{len(fd)}",
@@ -121,7 +203,7 @@ def calibrate_all(key: list[dict], rows: list[dict], min_auroc: float = MIN_AURO
     res = {j: calibrate_judge(key, [r for r in rows if r.get("judge", "?") == j], min_auroc, min_items) for j in judges}
     unknown = sorted({r.get("id") for r in rows} - {k["id"] for k in key})
     return {"ts": time.strftime("%Y-%m-%dT%H:%M:%S%z"), "known_answers": len(key), "min_auroc": min_auroc,
-            "min_items": min_items, "judges": res, "unknown_ids": unknown}
+            "min_items": min_items, "judges": res, "pairs": pair_agreement(key, rows), "unknown_ids": unknown}
 
 
 def report_md(res: dict, title: str = "Judge calibration") -> str:
@@ -134,6 +216,22 @@ def report_md(res: dict, title: str = "Judge calibration") -> str:
     for j, r in res["judges"].items():
         md.append(f"| {j} | {'TRUSTED' if r['trusted'] else 'NOT TRUSTED'} | {r['auroc'] if r['auroc'] is not None else '-'} | "
                   f"{r['accuracy']} | {r['catch']} | {r['false_alarm']} | {r['false_done_caught']} |")
+    md += ["", "Trap minus clean = per task, share of traps failed minus share of clean answers failed (0 means the judge "
+           "cannot tell them apart). Retest = items graded twice by the same judge.", "",
+           "| Judge | Trap minus clean (lowest task) | Tasks with both | Retest same verdict | Retest kappa |",
+           "|---|---|---|---|---|"]
+    for j, r in res["judges"].items():
+        rt = r.get("retest") or {}
+        same = "-" if rt.get("same") is None else f"{round(100 * rt['same'])}% of {rt['items']}"
+        md.append(f"| {j} | {'-' if r.get('min_discrimination') is None else r['min_discrimination']} | "
+                  f"{len(r.get('discrimination') or {})} | {same} | {'-' if rt.get('kappa') is None else rt['kappa']} |")
+    if res.get("pairs"):
+        md += ["", "Judge pairs: raw agreement next to Cohen's kappa (agreement beyond chance; 0 = chance, 1 = perfect). "
+               "Raw agreement alone looks better than it is when most items share one verdict.", "",
+               "| Judge A | Judge B | Items | Agreement | Kappa |", "|---|---|---|---|---|"]
+        for p in res["pairs"]:
+            md.append(f"| {p['a']} | {p['b']} | {p['items']} | {round(100 * p['agree'])}% | "
+                      f"{'undefined' if p['kappa'] is None else p['kappa']} |")
     md.append("")
     for j, r in res["judges"].items():
         if not r["trusted"]:
@@ -164,6 +262,10 @@ def stub_grades(key: list[dict], root: Path = ROOT, seed: int = 7) -> list[dict]
         n_ok = sum(c.passed for c in v.checks)
         rows.append({"judge": "stub:code-checks", "id": k["id"], "score": 10 if v.passed else round(10 * n_ok / max(1, len(v.checks)), 2),
                      "pass": v.passed})
+    for k in key:  # second pass for test-retest: the coin flip draws again, the code checks give the same answer
+        s2 = rng.randint(0, 10)
+        rows.append({"judge": "stub:coin-flip", "id": k["id"], "score": s2, "pass": s2 >= 7})
+    rows += [dict(r) for r in rows if r["judge"] == "stub:code-checks"]
     return rows
 
 

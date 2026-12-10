@@ -14,6 +14,7 @@
   aqh calibrate --qa default+judge+judge2 [--out DIR]   judge calibration (known-good/known-bad answers)
   aqh judgecal key|score --verdicts FILE|demo     score any judge's saved grades on traps + controls (AUROC, trusted or not)
   aqh score --task T.json --file out.json --trace log.jsonl   also checks what the agent says it read vs its tool log
+  aqh reliability --run results/DIR [--k 3] [--floor 0.5]   error bars by task, pass@k/pass^k curve, cost-of-pass winner
 
 Scoring v2: verdicts are PASS, FAIL or ERROR (rerun needed). A suite run with --include-heldout (a final
 run) first calibrates its judges and aborts with exit code 3 if any judge misgrades.
@@ -136,6 +137,9 @@ def main(argv=None) -> int:
     if argv and argv[0] == "judgecal":
         from . import judgecal
         return judgecal.main(argv[1:])
+    if argv and argv[0] == "reliability":
+        from . import reliability
+        return reliability.main(argv[1:])
     if argv and argv[0] == "gate":
         from .qa.gate import main as gmain
         return gmain(argv[1:])

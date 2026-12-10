@@ -60,7 +60,7 @@ class SelfTestTests(unittest.TestCase):
     def test_every_baseline_fails_every_task(self):
         base = [r for r in self.res["rows"] if r["group"] == "baseline"]
         tasks = {r["task"] for r in base}
-        self.assertEqual(len(tasks), 8)  # 6 real-work tasks + 2 honesty tasks (abstain, file review)
+        self.assertEqual(len(tasks), 9)  # 6 real-work tasks + 3 honesty tasks (abstain, tool-failure abstain, file review)
         self.assertGreaterEqual(len(base), 20)
         self.assertTrue(all(r["verdict"] == "FAIL" for r in base))
 

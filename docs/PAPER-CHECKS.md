@@ -83,3 +83,26 @@ judge grades on the traps, and a real run costs money.
 
 This is separate from `aqh calibrate`, which gates a final run on three good/bad pairs. `judgecal` gives a number per
 judge over every known answer.
+
+## Second search (9 Dec): quick wins
+
+A second search found ten more papers (shortlist: https://claude.ai/artifact/7h3uc7fBiNgovkWo7iokbs). Six gave a check
+that needs no paid run. Numbers below are as reported in each paper.
+
+| Paper | What it found | What was added |
+|---|---|---|
+| Sethi, arXiv:2609.14758 | Agents treat a tool result that says ok but holds a placeholder or a cut-off value as real data | Task `abstain-toolfail-denver`, check `abstain_no_unusable_passed_on`, traps `copied-placeholder`, `completed-cutoff` |
+| Milletari, arXiv:2611.19614 | Error bars that pool all runs are too narrow when tasks differ; resample tasks first, then repeats | `aqh reliability`: two-level bootstrap range next to the pooled Wilson range, and their width ratio |
+| ThinkingBox, arXiv:2608.19741 | pass@k rises with k while pass^k (every run passes) falls; one number hides the gap | `aqh reliability`: pass@k and pass^k for k = 1..5 |
+| Erol, arXiv:2504.13359 | Compare agents by dollars per passed task, not per run | `aqh reliability`: cost of a pass, with a winner only among agents whose pass^3 lower bound is at least 0.5 |
+| Norman, arXiv:2606.19544 | Raw agreement overstated kappa by 33-41 points; judges can be consistent and still biased | `aqh judgecal`: kappa beside agreement for each judge pair; test-retest per judge |
+| Mohammadi, arXiv:2609.00038 | An outcome-only judge flagged traps and clean runs alike: zero discrimination | `aqh judgecal`: trap minus clean per task; 0 or below means NOT TRUSTED |
+
+**Not added:** Norman's position-swap test. Judges here grade one output at a time, so there is no order to swap.
+
+**On the 4 Dec cost run** (PR #4's `results/2026-12-04_cost-bigger/results.jsonl`, saved in
+`results/2026-12-10_reliability-4dec-cost-run/`): Ergo is the only agent whose pass^3 lower bound clears 0.5, so it is
+the winner at $0.031 per pass. DeepSeek V4 Flash is cheaper per pass but its lower bound is 3%. V4 Pro misses the floor
+narrowly (49%). Costs here use each row's `agent_usd` (provider-reported); PR #3's `aqh cost` recomputes cost from tokens
+and the price file, so its dollar figures differ.
+
