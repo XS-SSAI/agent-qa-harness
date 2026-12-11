@@ -520,20 +520,29 @@ def judge_page(pg: Page, items: list[dict], preset: str) -> tuple[dict, dict]:
     raise RuntimeError(str(last)[:180])
 
 
-def judge_presets(builder: str, n: int) -> list[str]:
-    from .qa.judge import AUTO_ORDER, pick_judge
-    out = []
-    for i in range(n):
+def judge_presets(builder: str, n: int, explicit: list[str] | None = None) -> list[str]:
+    """n judges, each from a different family than the builder and than each other. explicit: preset names or or:<model>."""
+    from .adapters.llm_api import resolve_preset
+    from .families import family
+    from .qa.judge import AUTO_ORDER
+    out, fams = [], {family(builder)}
+    for p in explicit or [p for p in AUTO_ORDER if p != "sonar"]:
         try:
-            out.append(pick_judge(builder, order=[p for p in AUTO_ORDER if p != "sonar"], offset=i))
-        except ValueError:
+            f = family(resolve_preset(p)["model"])
+        except (ValueError, KeyError):
+            continue
+        if f not in fams:
+            out.append(p)
+            fams.add(f)
+        if len(out) == n:
             break
     return out
 
 
-def run_judges(pages: list[Page], rubric: dict, rb: dict, n: int) -> tuple[list[Finding], dict]:
+def run_judges(pages: list[Page], rubric: dict, rb: dict, n: int, explicit: list[str] | None = None) -> tuple[list[Finding], dict]:
+    from concurrent.futures import ThreadPoolExecutor
     builder = rb.get("builder_model", "claude")
-    presets = judge_presets(builder, n)
+    presets = judge_presets(builder, n, explicit)
     F, usd, log = [], 0.0, {"presets": presets, "pages": {}}
     if len(presets) < n:
         return [Finding("judge_ran", "ERROR", "(site)", 1, "", f"only {len(presets)} judge(s) cross-family to {builder!r}")], log
@@ -541,18 +550,24 @@ def run_judges(pages: list[Page], rubric: dict, rb: dict, n: int) -> tuple[list[
         if pg.noindex() and not rb.get("judge_noindex", False):
             continue
         kind = page_kind(pg.path, rb)
-        if kind == "skip":
+        if kind in rb.get("judge_skip_kinds", ["skip", "legal"]):
             continue
         items = [it for it in rubric["items"] if it.get("applies_to", "all") in ("all", kind)]
         votes: dict[str, list[tuple[bool, str]]] = {it["id"]: [] for it in items}
         invented = []
-        for p in presets:
+        def one(p):
             try:
-                d, meta = judge_page(pg, items, p)
-                usd += float(meta.get("usd") or 0)
+                return p, judge_page(pg, items, p), None
             except Exception as e:  # noqa: BLE001
-                F.append(Finding("judge_ran", "ERROR", pg.path, 1, "", f"{p}: {str(e)[:160]}", "judge"))
+                return p, None, e
+        with ThreadPoolExecutor(max_workers=len(presets)) as ex:
+            results = list(ex.map(one, presets))
+        for p, got, err in results:
+            if err is not None:
+                F.append(Finding("judge_ran", "ERROR", pg.path, 1, "", f"{p}: {str(err)[:160]}", "judge"))
                 continue
+            d, meta = got
+            usd += float(meta.get("usd") or 0)
             for r in d["items"]:
                 if isinstance(r, dict) and r.get("id") in votes:
                     votes[r["id"]].append((r.get("pass") is True, str(r.get("why", ""))[:160]))
@@ -614,7 +629,7 @@ def page_verdicts(pages: list[Page], findings: list[Finding]) -> dict[str, str]:
 
 def run_site(site_dir: str, base_url: str = "", rulebook: str | None = None, rubric: str | None = None, judges: int = 0,
              net: bool = False, src: str | None = None, builder_session: str = "", checker_session: str = "",
-             only: list[str] | None = None) -> dict:
+             only: list[str] | None = None, judge_presets_list: list[str] | None = None) -> dict:
     d = Path(site_dir).resolve()
     rb = load_rulebook(rulebook)
     files = sorted(p for p in d.rglob("*.html") if "node_modules" not in p.parts)
@@ -643,7 +658,7 @@ def run_site(site_dir: str, base_url: str = "", rulebook: str | None = None, rub
         if not rubric or not Path(rubric).is_file():
             findings.append(Finding("judge_ran", "ERROR", "(site)", 1, "", "judges asked for but no rubric file"))
         else:
-            jf, judge_log = run_judges(list(pages.values()), json.loads(Path(rubric).read_text(encoding="utf-8")), rb, judges)
+            jf, judge_log = run_judges(list(pages.values()), json.loads(Path(rubric).read_text(encoding="utf-8")), rb, judges, judge_presets_list)
             findings += jf
     if src:
         map_to_source(findings, Path(src))
@@ -663,7 +678,9 @@ def report_md(r: dict, title: str = "Site gate") -> str:
     n = {k: sum(1 for v in r["pages"].values() if v["verdict"] == k) for k in ("PASS", "FAIL", "ERROR")}
     out = [f"# {title}: {r['verdict']}", "",
            f"{len(r['pages'])} pages: {n['PASS']} PASS, {n['FAIL']} FAIL, {n['ERROR']} ERROR. "
-           f"Judges: {r['judges'] or 'not run'}. External links: {'checked' if r['external_links_checked'] else 'not checked'}.", ""]
+           f"Judges: {', '.join(r['judge_log'].get('presets', [])) or 'not run'}"
+           + (f" (spend ${r['judge_log'].get('usd', 0):.4f})" if r.get('judge_log') else "")
+           + f". External links: {'checked' if r['external_links_checked'] else 'not checked'}.", ""]
     site = [f for f in fs if f.page == "(site)"]
     if site:
         out += ["## Run problems (ERROR, rerun needed)", ""] + [f"- {f.check}: {f.why}" for f in site] + [""]
@@ -708,6 +725,48 @@ def verify(site_dir: str, receipt: str) -> tuple[bool, list[str]]:
     return not probs, probs
 
 
+def fetch_site(base_url: str, out: str, limit: int = 200, timeout: int = 20) -> list[str]:
+    """Mirror a live site's HTML pages (same host, links followed from / and sitemap.xml) into out/<path>/index.html,
+    so the gate can check what is live. Read-only GETs."""
+    base = base_url.rstrip("/")
+    host = urlparse(base).netloc
+    d = Path(out)
+    queue, seen, saved = ["/"], set(), []
+
+    def get(url):
+        req = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0 (aqh site gate)"})
+        with urllib.request.urlopen(req, timeout=timeout) as r:
+            return r.status, r.headers.get("Content-Type", ""), r.read().decode("utf-8", errors="replace")
+
+    for sm in ("/sitemap-index.xml", "/sitemap.xml", "/sitemap-0.xml"):
+        try:
+            _, _, xml = get(base + sm)
+            queue += [urlparse(u).path for u in re.findall(r"<loc>\s*([^<\s]+)\s*</loc>", xml) if urlparse(u).netloc == host and not u.endswith(".xml")]
+        except Exception:  # noqa: BLE001
+            pass
+    while queue and len(saved) < limit:
+        path = queue.pop(0)
+        if path in seen:
+            continue
+        seen.add(path)
+        try:
+            status, ctype, html = get(base + path)
+        except Exception:  # noqa: BLE001
+            continue
+        if "html" not in ctype:
+            continue
+        rel = path.lstrip("/")
+        f = d / (rel + "index.html" if (not rel or rel.endswith("/")) else rel if rel.endswith(".html") else rel + "/index.html")
+        f.parent.mkdir(parents=True, exist_ok=True)
+        f.write_text(html, encoding="utf-8")
+        saved.append(path)
+        for href in re.findall(r"""href=["']([^"'#?]+)""", html):
+            u = urlparse(urljoin(base + path, href))
+            if u.netloc == host and not re.search(r"\.(png|jpe?g|webp|svg|gif|pdf|xml|txt|css|js|woff2?|ico)$", u.path, re.I):
+                queue.append(u.path)
+    return saved
+
+
 def main(argv=None) -> int:
     import argparse
     import sys
@@ -719,6 +778,7 @@ def main(argv=None) -> int:
     c.add_argument("--rulebook", help="site rulebook TOML (default rulebooks/site-default.toml)")
     c.add_argument("--rubric", default=str(Path(__file__).resolve().parents[1] / "rulebooks" / "site-rubric.json"))
     c.add_argument("--judges", type=int, default=0, help="cross-family rubric judges per page (0 = code checks only)")
+    c.add_argument("--judge-presets", help="comma-separated judge presets or or:<openrouter model id>, one per family")
     c.add_argument("--net", action="store_true", help="also fetch external links (network errors are ERROR, not FAIL)")
     c.add_argument("--src", help="site source folder, to point each fail at a source file:line")
     c.add_argument("--only", help="comma-separated site paths to check")
@@ -726,9 +786,15 @@ def main(argv=None) -> int:
     c.add_argument("--checker-session", default=os.environ.get("AQH_CHECKER_SESSION", ""))
     c.add_argument("--out", help="results folder (default results/site-<time>)")
     c.add_argument("--title", default="Site gate")
+    fe = sub.add_parser("fetch", help="mirror a live site's HTML pages into a folder (read-only)")
+    fe.add_argument("--base-url", required=True); fe.add_argument("--out", required=True); fe.add_argument("--limit", type=int, default=200)
     v = sub.add_parser("verify", help="confirm the files about to ship are the files that passed")
     v.add_argument("--dir", required=True); v.add_argument("--receipt", required=True)
     a = ap.parse_args(argv)
+    if a.cmd == "fetch":
+        got = fetch_site(a.base_url, a.out, a.limit)
+        print(f"saved {len(got)} pages to {a.out}")
+        return 0 if got else 2
     if a.cmd == "verify":
         ok, probs = verify(a.dir, a.receipt)
         print("VERIFIED: every page matches a PASS receipt" if ok else "NOT VERIFIED")
@@ -739,7 +805,8 @@ def main(argv=None) -> int:
         print(f"no such folder: {a.dir}", file=sys.stderr)
         return 2
     r = run_site(a.dir, a.base_url, a.rulebook, a.rubric, a.judges, a.net, a.src, a.builder_session, a.checker_session,
-                 [x.strip() for x in a.only.split(",")] if a.only else None)
+                 [x.strip() for x in a.only.split(",")] if a.only else None,
+                 [x.strip() for x in a.judge_presets.split(",")] if a.judge_presets else None)
     out = Path(a.out or f"results/site-{time.strftime('%Y%m%d-%H%M%S')}")
     out.mkdir(parents=True, exist_ok=True)
     (out / "report.json").write_text(json.dumps(r, indent=1, ensure_ascii=False), encoding="utf-8")

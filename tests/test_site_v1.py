@@ -137,6 +137,11 @@ class RubricVoting(unittest.TestCase):
             fs, _ = S.run_judges([pg], self.RUBRIC, S.load_rulebook(RB), 3)
         self.assertEqual(fs, [])
 
+    def test_openrouter_presets_one_per_family(self):
+        got = S.judge_presets("claude", 3, ["or:anthropic/claude-haiku-4.5", "mimo", "or:xiaomi/mimo-v2.6-pro",
+                                            "or:deepseek/deepseek-v4-flash", "or:google/gemini-2.5-flash-lite"])
+        self.assertEqual(got, ["mimo", "or:deepseek/deepseek-v4-flash", "or:google/gemini-2.5-flash-lite"])
+
     def test_judges_are_cross_family_to_builder(self):
         from aqh.adapters.llm_api import PRESETS
         from aqh.families import family
