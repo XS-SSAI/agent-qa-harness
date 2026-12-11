@@ -1,0 +1,50 @@
+# Site gate procedure
+
+Every site page passes this gate before it goes live. The gate is two steps, and both must pass.
+The rulebook sets `judges_required = 3`, so a run with fewer judges ends ERROR, never PASS.
+
+## 1. Code checks (any session that did not build the pages)
+
+```
+aqh site check --dir dist --base-url https://SITE --rulebook rulebooks/site-SITE.toml \
+  --builder-session BUILDER --checker-session CHECKER --src . --out results/site-DATE-code
+```
+
+Fix every FAIL and rerun until the only problem left is `judges_required` (ERROR). That ERROR means
+"code checks clean, judges still to run".
+
+## 2. Judges (on the owner's PC, where the judge keys are)
+
+Cloud sessions have no judge keys and can't reach OpenRouter, so this step runs in a Claude Code session on the
+owner's PC. The PC needs the same built pages as step 1:
+
+- build them on the PC from the site's own source (repo branch or the source archive the site channel keeps), or
+- if the pages are already on a URL the PC can open (live or a staging host), mirror them with
+  `aqh site fetch --base-url URL --out pages`.
+
+Never copy built, unpublished pages into another repo or a public place to move them.
+
+```
+git -C agent-qa-harness pull
+# with AQH_LEDGER=spend-SITE.jsonl and AQH_CAP_USD=0.25 set in the environment
+py -m aqh site check --dir dist --base-url https://SITE --rulebook rulebooks/site-SITE.toml \
+  --judges 3 --judge-presets mimo,or:deepseek/deepseek-chat-v3.1,or:google/gemini-2.5-flash-lite \
+  --builder-session BUILDER --checker-session PC-SESSION --out results/site-DATE-judged
+py -m aqh spend
+```
+
+- Spend: $0.25 per run unless the owner sets another cap. Stop the run if one page passes $0.02.
+- Judges are one per model family and never the builder's family. Legal pages, 404 and thank-you pages
+  are skipped; noindex pages are skipped unless the rulebook says otherwise.
+- A rubric item is only asked where it fits: image alt text only on pages with content images, the city-swap test
+  only on location pages, the chart item only on guides over 1,500 words.
+- A page fails a rubric item when most judges fail it (2 of 3).
+
+## 3. Verdict and publish
+
+- PASS: code checks and all three judges pass. Run `aqh site verify --dir dist --receipt .../gate-receipt.json`
+  right before upload; any page changed after the check fails verify.
+- FAIL: fix the page, rerun both steps.
+- ERROR: a run problem (missing judge, network, keys). Rerun; never publish on ERROR.
+
+Send the owner `report.md` with the publish request: verdict, pages, every fail with its line, and the spend.

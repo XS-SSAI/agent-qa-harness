@@ -179,6 +179,21 @@ adapter keeps only the key its own agent needs, and a custom adapter gets none u
 agent stops authenticating, allow a key for that run with `AQH_AGENT_ENV_ALLOW=NAME,NAME`. A spend ledger with a hard cap (`AQH_CAP_USD`, default $5) stops the run. Only send public data to cheap
 or free models; they may log it.
 
+## Site gate (`aqh site`)
+
+Run before any page goes live, from a session that did not build it:
+
+```
+aqh site check --dir dist --base-url https://example.com --rulebook rulebooks/site-default.toml \
+  --builder-session BUILDER --checker-session CHECKER [--judges 3] [--net] [--src .] --out results/site-today
+aqh site verify --dir dist --receipt results/site-today/gate-receipt.json   # right before publishing
+```
+
+Exit 0 PASS, 1 FAIL, 2 ERROR. `report.md` lists every fail with page, HTML line, nearest heading and source file.
+Code checks need no keys. `--judges` grades `rulebooks/site-rubric.json` with cross-family judges (keys as in Run a real agent).
+Every gate needs 3 judges (`judges_required = 3`); without them the run ends ERROR. Step by step: [docs/SITE-GATE.md](docs/SITE-GATE.md).
+See CHANGELOG for the check list.
+
 ## Commands
 
 ```
