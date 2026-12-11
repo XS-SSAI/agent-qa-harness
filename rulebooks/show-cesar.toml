@@ -1,0 +1,69 @@
+# Show gate rulebook: the owner's hard rules, as checks. Used by `aqh show check`.
+# Every rule here comes from the owner's own words; the date and his words are in the comment above it.
+
+[ask]
+# 11 Dec 01:26 "WHO THE HECK told you to do it? I said Gemini Neon": a model he names must make the output.
+# Key = name as he says it; value = strings, one of which must appear in --made-by.
+[ask.named_models]
+"gemini neon" = ["neon"]
+"nano banana" = ["nano-banana", "nano banana", "nb3", "gemini-3-pro-image", "gemini-3.1-flash-image"]
+"fable" = ["fable"]
+"opus" = ["opus"]
+"sonnet" = ["sonnet"]
+"haiku" = ["haiku"]
+"veo" = ["veo"]
+"heygen" = ["heygen"]
+
+[visual]
+# 11 Dec 02:48 "numbering the slides makes no sense --- don't do it or allow it."
+no_slide_numbers = true
+# 6 Dec 14:45 "produce everything in a light uh, JPEG" before final video/GIF.
+jpeg_first = true
+max_jpeg_kb = 1024
+
+[text]
+no_em_dash = true
+# brand/voice/banned-phrases.md
+banned_words = ["delve", "tapestry", "testament", "realm", "landscape", "navigate", "leverage", "unlock", "unleash",
+  "elevate", "empower", "foster", "bolster", "streamline", "seamless", "robust", "cutting-edge", "game-changer",
+  "game-changing", "revolutionize", "transformative", "synergy", "holistic", "pivotal", "crucial", "paramount",
+  "myriad", "plethora", "multifaceted", "nuanced", "intricate", "meticulous", "showcasing", "underscore", "embark",
+  "ever-evolving", "vibrant", "groundbreaking", "next-level", "supercharge", "skyrocket"]
+banned_phrases = ["in today's fast-paced world", "it's important to note", "let's dive in", "here's the thing",
+  "let that sink in", "at the end of the day", "in conclusion", "i hope this helps", "i'm thrilled to announce",
+  "i'm humbled to announce", "i'm excited to announce"]
+
+[post]
+# Nov 25 "The hook, that's like the CTA, goes on the infographic and never on the text."
+cta_in_text = "\\b(?:[Cc]omment|COMMENT|[Dd]rop|[Tt]ype)\\s+[\"“']?[A-Z]{3,}\\b"
+# Nov 25 hyphens, not bullets.
+bullet_chars = ["•", "●", "▪", "◦", "✅", "👉", "➡️", "🔹"]
+# Nov 25 no brand name in posts.
+banned_brands = ["Sales Systems AI", "salessystems.ai", "42 TSM", "42tsm", "XS Capacity", "xscapacity", "Excess Capacity"]
+max_hashtags = 3
+
+[judges]
+# Never the agent's own family; never the maker's family (added at run time from --made-by).
+exclude_families = ["anthropic"]
+# Vision-capable OpenRouter models, one per family. Check ids against OpenRouter's model list before a run.
+pool = ["or:openai/gpt-5-mini", "or:x-ai/grok-4-fast", "or:qwen/qwen3-vl-235b-a22b-instruct", "or:moonshotai/kimi-k2.6"]
+required_for = ["visual", "post"]
+library_max = 6
+pass_score = 7
+blocking_tags = ["slide_numbers", "invented_claim", "text_errors", "generic_template", "low_density"]
+tags = ["slide_numbers", "generic_template", "low_density", "no_proof_or_numbers", "off_library_structure",
+        "invented_claim", "cta_missing", "text_errors", "unreadable_on_phone", "ignores_the_ask"]
+rubric = """You grade one piece of LinkedIn content (or a report) before its owner sees it. He has rejected work today as
+"crap", "disgusting" and "a five year old would do something more decent". Be strict.
+Compare it with the reference images: they are his best-performing posts (most engagement). They win because they are
+dense with useful, specific content (ranked lists, real numbers, frameworks, dashboards), look custom-designed, and
+give a concrete free asset with a comment keyword on the image.
+Score 1-10: would this hold its own in his feed next to the references? 7 = yes, he would post it as is.
+Below 7 if it is sparse (one idea and empty space), looks like a generic template or stock AI image, has no numbers or
+proof, has typos or broken text, shows slide numbers like 1/7, or does not do what his ask says.
+Tag every problem you see from the allowed tags only. Tag text_errors only for a word you can quote that is
+really misspelled; case and brand spelling are not errors."""
+
+[repeat]
+# A check or judge tag that failed on this many different days becomes a hard rule.
+promote_after_days = 2

@@ -179,6 +179,12 @@ adapter keeps only the key its own agent needs, and a custom adapter gets none u
 agent stops authenticating, allow a key for that run with `AQH_AGENT_ENV_ALLOW=NAME,NAME`. A spend ledger with a hard cap (`AQH_CAP_USD`, default $5) stops the run. Only send public data to cheap
 or free models; they may log it.
 
+## Show gate (`aqh show`)
+
+Checks anything an agent is about to show its owner (visuals, posts, reports, copy): his verbatim ask attached,
+his hard rules as code checks, cross-family judges against his best-performing posts, a repeat-offender ledger, and
+a sha256 receipt. FAIL and ERROR are never shown. See [docs/SHOW-GATE.md](docs/SHOW-GATE.md).
+
 ## Site gate (`aqh site`)
 
 Run before any page goes live, from a session that did not build it:
