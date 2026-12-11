@@ -304,7 +304,7 @@ def vision_chat(preset: str, system: str, parts: list[dict], max_tokens: int = 1
     return text, {"model": cfg["model"], "family": cfg["family"], "usd": round(usd, 6), "seconds": round(time.time() - t0, 1)}
 
 
-def judge_item(p: Path, kind: str, ask: str, text: str, library: list[Path], preset: str, rb: dict) -> tuple[dict, dict]:
+def judge_item(p: Path, kind: str, ask: str, text: str, library: list[Path], preset: str, rb: dict, set_size: int = 1) -> tuple[dict, dict]:
     from .adapters.llm_api import parse_json
     j = rb.get("judges", {})
     tags = j.get("tags", [])
@@ -314,7 +314,8 @@ def judge_item(p: Path, kind: str, ask: str, text: str, library: list[Path], pre
     if library:
         parts.append({"type": "text", "text": f"REFERENCE: {len(library)} of the owner's best-performing posts' images."})
         parts += [{"type": "image_url", "image_url": {"url": _data_uri(q, 768)}} for q in library]
-    parts.append({"type": "text", "text": f"ITEM TO GRADE ({kind}, file {p.name}):"})
+    one_of = f" It is one of {set_size} items made for this ask; grade it alone, not the count." if set_size > 1 else ""
+    parts.append({"type": "text", "text": f"ITEM TO GRADE ({kind}, file {p.name}).{one_of}"})
     if p.suffix.lower() in IMAGE | {".gif"}:
         parts.append({"type": "image_url", "image_url": {"url": _data_uri(p)}})
     else:
@@ -405,7 +406,7 @@ def run_show(items: list[str], kind: str, ask_text: str | None, made_by: str = "
         vs = []
         for pr in presets:
             try:
-                v, meta = judge_item(p, kind, ask_text or "", texts.get(p.name, ""), lib, pr, rb)
+                v, meta = judge_item(p, kind, ask_text or "", texts.get(p.name, ""), lib, pr, rb, set_size=len(paths))
                 ok = v["score"] >= pass_score and not (set(v["tags"]) & blocking)
                 vs.append({"preset": pr, **meta, **v, "pass": ok})
             except Exception as e:  # noqa: BLE001

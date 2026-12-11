@@ -61,7 +61,8 @@ give a concrete free asset with a comment keyword on the image.
 Score 1-10: would this hold its own in his feed next to the references? 7 = yes, he would post it as is.
 Below 7 if it is sparse (one idea and empty space), looks like a generic template or stock AI image, has no numbers or
 proof, has typos or broken text, shows slide numbers like 1/7, or does not do what his ask says.
-Tag every problem you see from the allowed tags only."""
+Tag every problem you see from the allowed tags only. Tag text_errors only for a word you can quote that is
+really misspelled; case and brand spelling are not errors."""
 
 [repeat]
 # A check or judge tag that failed on this many different days becomes a hard rule.

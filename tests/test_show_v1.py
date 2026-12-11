@@ -114,7 +114,7 @@ class Judges(Base):
     def gate(self, votes, ledger=None):
         seq = iter(votes)
 
-        def fake(p, kind, ask, text, lib, preset, rb):
+        def fake(p, kind, ask, text, lib, preset, rb, set_size=1):
             v = next(seq)
             if isinstance(v, Exception):
                 raise v
