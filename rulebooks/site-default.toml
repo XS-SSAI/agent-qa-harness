@@ -1,0 +1,27 @@
+# Site gate defaults (aqh site check). A site rulebook can `extends = "site-default.toml"` and add its own lines.
+title_len = [15, 65]
+description_len = [50, 160]
+# Family of the model that built the pages; rubric judges must come from a different family.
+builder_model = "claude"
+# Elements whose class is listed here hold intentional templates (e.g. a review-reply template with [Name]).
+template_classes = ["tpl", "template-sample"]
+# Paths with no index checks (canonical, OG, schema, one H1), e.g. thank-you pages. Regex on the site path.
+meta_exempt_paths = ["^/404", "/sent/$"]
+# Paths not checked at all.
+skip_paths = []
+# Regex lines that make a number OK without a source link right next to it (e.g. your own price).
+stat_allow = []
+# Made-up business names beyond the built-in "Example/Sample/Demo ... Co." pattern.
+fake_names = []
+
+# Claims the offer can't back. pattern is a case-insensitive regex; why says what it contradicts.
+# [[contradiction]]
+# pattern = "\\bno calls?\\b"
+# why = "..."
+
+# Rubric page kinds (site-rubric.json applies_to). First match wins; anything else is "money". "skip" = no judges.
+[page_kinds]
+guide = ["^/guides/", "^/resources/"]
+compare = ["^/compare/"]
+legal = ["^/(privacy|terms|refunds)/"]
+skip = ["^/404", "/sent/$"]

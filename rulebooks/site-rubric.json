@@ -1,0 +1,322 @@
+{
+  "version": "2026-12-11",
+  "sources": {
+    "playbook": "https://app.notion.com/p/ee2d7892c92746c2a9744cad60f609c5",
+    "gaps": "https://claude.ai/artifact/6M9h4cYq4g1UKxMtREKdMd",
+    "cited": "cited-by-ai-website channel: citedbyai/release/resources-preview-2026-12-10/tools/ai-citation-readiness-checker/index.md (21 page checks) and method/index.md"
+  },
+  "items": [
+    {
+      "id": "PB-01",
+      "source": "playbook",
+      "rule": "The page's content depends on its specific subject (city, listing, audience); swapping that variable's name alone would leave most of the page wrong.",
+      "applies_to": "all"
+    },
+    {
+      "id": "PB-02",
+      "source": "playbook",
+      "rule": "The page serves one search intent or one service; it does not try to cover several services or unrelated questions.",
+      "applies_to": "all"
+    },
+    {
+      "id": "PB-03",
+      "source": "playbook",
+      "rule": "The page's primary keyword or a close natural variant appears in the first sentence of the body copy.",
+      "applies_to": "all"
+    },
+    {
+      "id": "PB-04",
+      "source": "playbook",
+      "rule": "The guide includes at least one specific first-hand experience, test or observation by the author, not only generic advice.",
+      "applies_to": "guide"
+    },
+    {
+      "id": "PB-05",
+      "source": "playbook",
+      "rule": "The guide shows a named author with a short bio stating experience relevant to the topic.",
+      "applies_to": "guide"
+    },
+    {
+      "id": "PB-06",
+      "source": "playbook",
+      "rule": "The page gives a direct answer plus unique data, a tool or a function that a generic page on the topic would not offer.",
+      "applies_to": "all"
+    },
+    {
+      "id": "PB-07",
+      "source": "playbook",
+      "rule": "Above the fold the page shows the H1, a 3-5 sentence intro and a call to action; the call to action is repeated near the bottom.",
+      "applies_to": "money"
+    },
+    {
+      "id": "PB-08",
+      "source": "playbook",
+      "rule": "The guide opens with a TL;DR or short-answer box that summarises the answer before the main body.",
+      "applies_to": "guide"
+    },
+    {
+      "id": "PB-09",
+      "source": "playbook",
+      "rule": "The page states concrete attributes explicitly (audience, location, tools, specs or service details) rather than generic descriptions.",
+      "applies_to": "money"
+    },
+    {
+      "id": "PB-10",
+      "source": "playbook",
+      "rule": "The copy has no boilerplate template sentences or filler; each section says something specific to this page's topic.",
+      "applies_to": "all"
+    },
+    {
+      "id": "PB-11",
+      "source": "playbook",
+      "rule": "If the page ranks or recommends our own product, paid placements or affiliate links, a disclosure line says so near the top.",
+      "applies_to": "compare"
+    },
+    {
+      "id": "PB-12",
+      "source": "playbook",
+      "rule": "Every listed option or listing states who it is best for, who it is not for, and its pricing model.",
+      "applies_to": "compare"
+    },
+    {
+      "id": "PB-13",
+      "source": "playbook",
+      "rule": "A best-of page that includes our own or paid entries explains its selection criteria and how we make money.",
+      "applies_to": "compare"
+    },
+    {
+      "id": "PB-14",
+      "source": "playbook",
+      "rule": "The body contains contextual internal links inside sentences, with anchor text that describes the target page, not 'click here' or bare URLs.",
+      "applies_to": "all"
+    },
+    {
+      "id": "PB-15",
+      "source": "playbook",
+      "rule": "Each content image's alt text describes what the image shows; no keyword stuffing and no generic labels like 'image' or file names.",
+      "applies_to": "all"
+    },
+    {
+      "id": "PB-16",
+      "source": "playbook",
+      "rule": "The meta description reads naturally for a human, contains the primary keyword and gives a clear reason or call to action to click.",
+      "applies_to": "all"
+    },
+    {
+      "id": "PB-17",
+      "source": "playbook",
+      "rule": "The page targets a buying-intent, solution-style query, not an informational 'what is' question.",
+      "applies_to": "money"
+    },
+    {
+      "id": "PB-18",
+      "source": "playbook",
+      "rule": "The copy is fact-dense: most paragraphs contain at least one concrete number, name, date or specific detail.",
+      "applies_to": "all"
+    },
+    {
+      "id": "PB-19",
+      "source": "playbook",
+      "rule": "The page carries an owned offer (lead form, booking, paid listing or tool), not only ads or affiliate links.",
+      "applies_to": "money"
+    },
+    {
+      "id": "PB-20",
+      "source": "playbook",
+      "rule": "The page never states two different numbers or conflicting claims for the same fact.",
+      "applies_to": "all"
+    },
+    {
+      "id": "PB-21",
+      "source": "playbook",
+      "rule": "On a statistics page, every statistic names its original source and the year it refers to.",
+      "applies_to": "guide"
+    },
+    {
+      "id": "PB-22",
+      "source": "playbook",
+      "rule": "The page answers the main follow-up questions a buyer would ask next on this topic, such as cost, alternatives, time or risks.",
+      "applies_to": "all"
+    },
+    {
+      "id": "PB-23",
+      "source": "playbook",
+      "rule": "A long guide (over about 1,500 words) includes at least one chart, diagram or infographic that conveys data.",
+      "applies_to": "guide"
+    },
+    {
+      "id": "CITED-C1",
+      "source": "cited",
+      "rule": "The first screen says plainly who the page is for.",
+      "applies_to": "all"
+    },
+    {
+      "id": "CITED-C2",
+      "source": "cited",
+      "rule": "The offer and its price or price range are stated in plain words.",
+      "applies_to": "money"
+    },
+    {
+      "id": "CITED-C3",
+      "source": "cited",
+      "rule": "Claims are specific and checkable (numbers, dates, names); no unsupported 'best', 'leading' or 'world-class' claims.",
+      "applies_to": "all"
+    },
+    {
+      "id": "CITED-C4",
+      "source": "cited",
+      "rule": "A named author or company is shown, with a link to an about page.",
+      "applies_to": "all"
+    },
+    {
+      "id": "CITED-I1",
+      "source": "cited",
+      "rule": "The page targets one main buyer question that is identifiable from its title and H1.",
+      "applies_to": "all"
+    },
+    {
+      "id": "CITED-I2",
+      "source": "cited",
+      "rule": "The first one or two sentences under the H1 answer the page's main question on their own.",
+      "applies_to": "all"
+    },
+    {
+      "id": "CITED-I3",
+      "source": "cited",
+      "rule": "The title and H1 use the words a buyer would type, not internal jargon or brand slogans.",
+      "applies_to": "all"
+    },
+    {
+      "id": "CITED-T1",
+      "source": "cited",
+      "rule": "Statistics and factual claims link to their source within the sentence, not only in a list at the end.",
+      "applies_to": "all"
+    },
+    {
+      "id": "CITED-T2",
+      "source": "cited",
+      "rule": "The page contains proof: a case study, test result, review quote or original data.",
+      "applies_to": "all"
+    },
+    {
+      "id": "CITED-T3",
+      "source": "cited",
+      "rule": "A visible last-updated date appears near the top and is within 90 days of the review date.",
+      "applies_to": "all"
+    },
+    {
+      "id": "CITED-T4",
+      "source": "cited",
+      "rule": "Comparisons name the alternatives and say when each one is the better fit.",
+      "applies_to": "compare"
+    },
+    {
+      "id": "CITED-E1",
+      "source": "cited",
+      "rule": "Section headings are phrased as the questions buyers ask.",
+      "applies_to": "guide"
+    },
+    {
+      "id": "CITED-E2",
+      "source": "cited",
+      "rule": "Each section answers its heading in its first sentence.",
+      "applies_to": "all"
+    },
+    {
+      "id": "CITED-E3",
+      "source": "cited",
+      "rule": "Where the topic involves options or prices, the page includes a comparison, pricing or decision table.",
+      "applies_to": "compare"
+    },
+    {
+      "id": "CITED-E4",
+      "source": "cited",
+      "rule": "Any process or how-to is presented as numbered steps.",
+      "applies_to": "guide"
+    },
+    {
+      "id": "CITED-E5",
+      "source": "cited",
+      "rule": "The FAQ answers real buyer objections (price, risk, fit, timing), not basic 'what is X' questions.",
+      "applies_to": "all"
+    },
+    {
+      "id": "CITED-E6",
+      "source": "cited",
+      "rule": "Paragraphs are short (about 1-4 sentences) and sentences are short and plain.",
+      "applies_to": "all"
+    },
+    {
+      "id": "CITED-D1",
+      "source": "cited",
+      "rule": "The main content is present as text in the HTML, not only rendered by JavaScript or embedded in images.",
+      "applies_to": "all"
+    },
+    {
+      "id": "GAP-01",
+      "source": "expert-gap",
+      "rule": "The page shows effort a competitor could not get from one AI prompt: own research, screenshots, test method or original data.",
+      "applies_to": "all"
+    },
+    {
+      "id": "GAP-01B",
+      "source": "expert-gap",
+      "rule": "The named author is a real person with verifiable credentials; no invented names, fake titles or AI-generated headshots.",
+      "applies_to": "guide"
+    },
+    {
+      "id": "GAP-02",
+      "source": "expert-gap",
+      "rule": "Any mention or recommendation of a sister site or related brand discloses common ownership on the page.",
+      "applies_to": "all"
+    },
+    {
+      "id": "GAP-05",
+      "source": "expert-gap",
+      "rule": "Business name, address and phone, wherever shown on the page, are written identically each time.",
+      "applies_to": "money"
+    },
+    {
+      "id": "GAP-06",
+      "source": "expert-gap",
+      "rule": "A comparison, alternatives or pricing page includes a pricing table, pros and cons, who each option suits and does not suit, honest limits, and an objection-based FAQ.",
+      "applies_to": "compare"
+    },
+    {
+      "id": "GAP-08",
+      "source": "expert-gap",
+      "rule": "Each paragraph covers one idea and names its subject instead of 'this' or 'it', so it makes sense quoted alone.",
+      "applies_to": "all"
+    },
+    {
+      "id": "GAP-08B",
+      "source": "expert-gap",
+      "rule": "The page states scope and conditions and covers counterarguments or edge cases, not only the main case.",
+      "applies_to": "guide"
+    },
+    {
+      "id": "GAP-12",
+      "source": "expert-gap",
+      "rule": "A location page passes the city-swap test: it carries local data a template cannot fake (local photos, reviews, prices, permits or landmarks).",
+      "applies_to": "money"
+    },
+    {
+      "id": "GAP-13",
+      "source": "expert-gap",
+      "rule": "A service page states a price range and what drives the cost within roughly its first 200 words.",
+      "applies_to": "money"
+    },
+    {
+      "id": "GAP-14",
+      "source": "expert-gap",
+      "rule": "If the main question expects a specific format (table, calculator, step list, video), the page provides that format.",
+      "applies_to": "all"
+    },
+    {
+      "id": "GAP-15",
+      "source": "expert-gap",
+      "rule": "The page has one quotable sentence tying the brand name, the buyer's job and concrete evidence (a number, client or result).",
+      "applies_to": "money"
+    }
+  ]
+}

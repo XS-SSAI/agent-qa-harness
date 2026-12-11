@@ -131,6 +131,9 @@ def main(argv=None) -> int:
     if argv and argv[0] == "trust":
         from . import trust
         return trust.main(argv[1:])
+    if argv and argv[0] == "site":
+        from .site import main as smain
+        return smain(argv[1:])
     if argv and argv[0] == "gate":
         from .qa.gate import main as gmain
         return gmain(argv[1:])

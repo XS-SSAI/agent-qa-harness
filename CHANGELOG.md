@@ -1,5 +1,28 @@
 # Changelog
 
+## Unreleased: site gate v1 (`aqh site`)
+
+A check for built website pages before they go live. `aqh site check --dir dist` reads every built HTML page.
+
+1. **Code checks** (no keys, no cost): placeholder text (lorem ipsum, TODO, `{{ }}`, `undefined`, `[Your Name]`, John Doe,
+   555-01xx), made-up clients shown as real ("Example Plumbing Co."), initials badges standing in for a logo,
+   numbers with no source link next to them, claims that contradict the offer (per site rulebook, also inside JSON-LD),
+   broken internal links and anchors, title and description length, `lang`, one H1, canonical, Open Graph, JSON-LD
+   present and parsing, FAQ schema matching visible questions, duplicate titles/descriptions/H1s, images without alt,
+   hidden unicode, secrets, local file paths. External links with `--net` (a network error is ERROR, a 4xx/5xx is FAIL).
+2. **Rubric judges** (`--judges N`): 52 pass/fail lines in `rulebooks/site-rubric.json` (23 SEO Playbook, 18 CITED,
+   11 high-priority expert-database gaps), filtered by page kind, graded by judges from a different family than the
+   builder (`builder_model` in the rulebook). Majority of judges decides each line. A judge that did not run is ERROR.
+3. **ERROR is not FAIL.** ERROR means "rerun needed" and says nothing about the page: no judge key, a judge that
+   errored, a link that could not be reached, or the check run by the session that built the pages
+   (`--builder-session` equal to `--checker-session`, or either missing).
+4. **Receipt.** Each run writes `gate-receipt.json` with a sha256 per page. `aqh site verify --dir dist --receipt R`
+   fails if any page changed after the gate ran or a page was never checked.
+5. `--src` points each fail at the source file and line when exactly one source file holds the text.
+
+Rulebooks: `rulebooks/site-default.toml`, `rulebooks/site-revenueagent.toml`. Traps and a clean control:
+`suites/site/traps/`. Tests: `tests/test_site_v1.py`.
+
 ## Unreleased: scoring v5 (stricter code checks)
 
 Six bad outputs passed the scoring v3 code checks with full marks. Each is now a trap in `traps/` and fails.
