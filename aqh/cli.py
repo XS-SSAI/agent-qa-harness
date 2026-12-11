@@ -134,6 +134,9 @@ def main(argv=None) -> int:
     if argv and argv[0] == "site":
         from .site import main as smain
         return smain(argv[1:])
+    if argv and argv[0] == "show":
+        from .show import main as shmain
+        return shmain(argv[1:])
     if argv and argv[0] == "gate":
         from .qa.gate import main as gmain
         return gmain(argv[1:])

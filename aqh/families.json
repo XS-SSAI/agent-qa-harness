@@ -26,7 +26,10 @@
       "opus"
     ],
     "google": [
-      "gemini"
+      "gemini",
+      "banana",
+      "imagen",
+      "veo"
     ],
     "nous": [
       "hermes"
@@ -52,6 +55,9 @@
     "xai": [
       "grok",
       "xai"
+    ],
+    "qwen": [
+      "qwen"
     ]
   }
 }
