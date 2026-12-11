@@ -3,8 +3,16 @@ extends = "site-default.toml"
 builder_model = "claude"
 # The price, plan length and refund window are the offer itself, not stats needing a source.
 stat_allow = ["\\$99", "14[- ]day", "per month", "/month", "1 business day"]
-fake_names = ["Example Plumbing"]
+fake_names = ["Example Plumbing", "Joe the Plumber", "Acme"]
 
 [[contradiction]]
 pattern = "(?<!with )\\bno (?:phone |sales )?calls?\\b"
 why = "the service sells more calls from Google; 'no calls' reads as the result the customer gets"
+
+[[contradiction]]
+pattern = "\\b(?:never a|without a|skip the|no need for a) (?:phone |sales )?call\\b"
+why = "same as 'no calls': the offer is more calls from Google, so avoiding calls must not read as a benefit"
+
+[[contradiction]]
+pattern = "\\b(?:rank|get) you (?:#\\s?1|first|to the top)\\b"
+why = "no one can promise a Google ranking; the offer only promises the weekly work"
