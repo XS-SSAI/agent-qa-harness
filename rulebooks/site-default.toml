@@ -19,9 +19,14 @@ fake_names = []
 # pattern = "\\bno calls?\\b"
 # why = "..."
 
+# Judges every gate must run (rubric: Playbook, CITED, expert gaps). Fewer = ERROR, never PASS.
+judges_required = 3
+
 # Rubric page kinds (site-rubric.json applies_to). First match wins; anything else is "money". "skip" = no judges.
 [page_kinds]
 guide = ["^/guides/", "^/resources/"]
 compare = ["^/compare/"]
 legal = ["^/(privacy|terms|refunds)/"]
 skip = ["^/404", "/sent/$"]
+# Pages about one city or area. Only these get the city-swap test (GAP-12). Empty match = site has none.
+location = ["^/(locations?|areas?|cities|service-areas?)/", "-in-[a-z0-9-]+/?$"]

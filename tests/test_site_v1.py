@@ -137,6 +137,41 @@ class RubricVoting(unittest.TestCase):
             fs, _ = S.run_judges([pg], self.RUBRIC, S.load_rulebook(RB), 3)
         self.assertEqual(fs, [])
 
+    def test_gate_without_required_judges_is_error_not_pass(self):
+        tmp = Path(tempfile.mkdtemp())
+        try:
+            rb = tmp / "rb.toml"
+            rb.write_text(RB.read_text().replace("judges_required = 0", "judges_required = 3").replace("../../../", str(ROOT) + "/"))
+            r = S.run_site(str(CLEAN), BASE, str(rb), builder_session="builder", checker_session="checker")
+            self.assertEqual(r["verdict"], "ERROR")
+            self.assertIn("judges_required", {f["check"] for f in r["findings"] if f["status"] == "ERROR"})
+        finally:
+            shutil.rmtree(tmp)
+
+    def test_items_apply_only_where_they_fit(self):
+        tmp = Path(tempfile.mkdtemp())
+        try:
+            short = "<html><body><h1>Short guide</h1><p>" + "word " * 200 + "</p></body></html>"
+            longer = ("<html><body><h1>Long guide</h1><p>" + "word " * 1600 + "</p>"
+                      "<img src='/a.webp' alt='Map pack with three listings'><img src='/dec.svg' alt=''></body></html>")
+            for path, html in (("guides/short/index.html", short), ("guides/long/index.html", longer)):
+                (tmp / path).parent.mkdir(parents=True)
+                (tmp / path).write_text(html)
+            rb = S.load_rulebook(ROOT / "rulebooks/site-default.toml")
+            items = {it["id"]: it for it in json.load(open(ROOT / "rulebooks/site-rubric.json"))["items"]}
+            sh, lg = S.Page.load(tmp / "guides/short/index.html", tmp), S.Page.load(tmp / "guides/long/index.html", tmp)
+            fits = lambda iid, pg: S.item_fits(items[iid], pg, S.page_kind(pg.path, rb))
+            self.assertFalse(fits("PB-15", sh))   # no content images: alt-text item not asked
+            self.assertTrue(fits("PB-15", lg))
+            self.assertFalse(fits("PB-23", sh))   # under 1,500 words: chart item not asked
+            self.assertTrue(fits("PB-23", lg))
+            self.assertFalse(fits("GAP-12", lg))  # not a location page
+            self.assertEqual(S.page_kind("/plumbers-in-madrid/", rb), "location")
+            self.assertEqual(len(S.content_images(lg)), 1)  # empty alt = decorative
+            self.assertIn("Map pack with three listings", S.page_for_judge(lg))
+        finally:
+            shutil.rmtree(tmp)
+
     def test_openrouter_presets_one_per_family(self):
         got = S.judge_presets("claude", 3, ["or:anthropic/claude-haiku-4.5", "mimo", "or:xiaomi/mimo-v2.6-pro",
                                             "or:deepseek/deepseek-v4-flash", "or:google/gemini-2.5-flash-lite"])

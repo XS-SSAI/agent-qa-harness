@@ -94,7 +94,10 @@
       "id": "PB-15",
       "source": "playbook",
       "rule": "Each content image's alt text describes what the image shows; no keyword stuffing and no generic labels like 'image' or file names.",
-      "applies_to": "all"
+      "applies_to": "all",
+      "requires": {
+        "images": true
+      }
     },
     {
       "id": "PB-16",
@@ -142,7 +145,10 @@
       "id": "PB-23",
       "source": "playbook",
       "rule": "A long guide (over about 1,500 words) includes at least one chart, diagram or infographic that conveys data.",
-      "applies_to": "guide"
+      "applies_to": "guide",
+      "requires": {
+        "min_words": 1500
+      }
     },
     {
       "id": "CITED-C1",
@@ -298,7 +304,7 @@
       "id": "GAP-12",
       "source": "expert-gap",
       "rule": "A location page passes the city-swap test: it carries local data a template cannot fake (local photos, reviews, prices, permits or landmarks).",
-      "applies_to": "money"
+      "applies_to": "location"
     },
     {
       "id": "GAP-13",

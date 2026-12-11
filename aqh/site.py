@@ -477,11 +477,45 @@ def page_kind(path: str, rb: dict) -> str:
     return "money"
 
 
+def content_images(pg: Page) -> list:
+    """Visible <img> elements that carry content: not aria-hidden, not role=presentation, not empty alt (decorative)."""
+    out = []
+    for n in pg.find("img"):
+        a = n.attrs
+        if a.get("aria-hidden") == "true" or a.get("role") in ("presentation", "none"):
+            continue
+        if "alt" in a and not (a.get("alt") or "").strip():
+            continue
+        out.append(n)
+    return out
+
+
+def word_count(pg: Page) -> int:
+    return len(re.findall(r"\w+", pg.body_text()))
+
+
+def item_fits(item: dict, pg: Page, kind: str) -> bool:
+    """Whether a rubric item applies to this page: its page kind, then any 'requires' facts the code can measure.
+    Judges are only asked about items that fit, so a page is never failed for lacking something the item assumes."""
+    if item.get("applies_to", "all") not in ("all", kind):
+        return False
+    req = item.get("requires") or {}
+    if req.get("images") and not content_images(pg):
+        return False
+    if req.get("min_words") and word_count(pg) < int(req["min_words"]):
+        return False
+    return True
+
+
 def page_for_judge(pg: Page) -> str:
     head = [f"URL path: {pg.path}", f"TITLE: {pg.find('title')[0].text() if pg.find('title') else ''}",
             f"META DESCRIPTION: {pg.meta('description') or ''}", f"ROBOTS: {pg.meta('robots') or 'index'}"]
     for _, raw in pg.jsonld:
         head.append("JSON-LD: " + re.sub(r"\s+", " ", raw)[:2500])
+    imgs = content_images(pg)
+    if imgs:
+        head.append("CONTENT IMAGES (src | alt):")
+        head += [f"- {n.attrs.get('src', '')[:80]} | {n.attrs.get('alt', '(no alt)')[:120]}" for n in imgs[:25]]
     body = []
     for n in next(iter(pg.find("body")), pg.root).walk():
         if n.hidden:
@@ -552,7 +586,9 @@ def run_judges(pages: list[Page], rubric: dict, rb: dict, n: int, explicit: list
         kind = page_kind(pg.path, rb)
         if kind in rb.get("judge_skip_kinds", ["skip", "legal"]):
             continue
-        items = [it for it in rubric["items"] if it.get("applies_to", "all") in ("all", kind)]
+        items = [it for it in rubric["items"] if item_fits(it, pg, kind)]
+        if not items:
+            continue
         votes: dict[str, list[tuple[bool, str]]] = {it["id"]: [] for it in items}
         invented = []
         def one(p):
@@ -660,6 +696,11 @@ def run_site(site_dir: str, base_url: str = "", rulebook: str | None = None, rub
         else:
             jf, judge_log = run_judges(list(pages.values()), json.loads(Path(rubric).read_text(encoding="utf-8")), rb, judges, judge_presets_list)
             findings += jf
+    need = int(rb.get("judges_required", 0))
+    if judges < need:
+        findings.append(Finding("judges_required", "ERROR", "(site)", 1, "",
+                                f"this gate needs {need} cross-family judges (Playbook, CITED, expert gaps); code checks alone can't pass it. "
+                                f"Run the judge step where the judge keys are, with --judges {need} (docs/SITE-GATE.md)"))
     if src:
         map_to_source(findings, Path(src))
     verdicts = page_verdicts(list(pages.values()), findings)

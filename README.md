@@ -191,6 +191,7 @@ aqh site verify --dir dist --receipt results/site-today/gate-receipt.json   # ri
 
 Exit 0 PASS, 1 FAIL, 2 ERROR. `report.md` lists every fail with page, HTML line, nearest heading and source file.
 Code checks need no keys. `--judges` grades `rulebooks/site-rubric.json` with cross-family judges (keys as in Run a real agent).
+Every gate needs 3 judges (`judges_required = 3`); without them the run ends ERROR. Step by step: [docs/SITE-GATE.md](docs/SITE-GATE.md).
 See CHANGELOG for the check list.
 
 ## Commands

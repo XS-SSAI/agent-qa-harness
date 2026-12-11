@@ -4,6 +4,12 @@
 
 A check for built website pages before they go live. `aqh site check --dir dist` reads every built HTML page.
 
+Judges on every gate (11 Dec): rulebooks set `judges_required = 3`; a run with fewer judges ends ERROR, never PASS.
+Rubric items apply only where they fit: PB-15 (alt text) needs content images on the page, and judges now see each
+image's alt text; PB-23 (chart) needs a guide over 1,500 words; GAP-12 (city-swap test) applies to a new `location`
+page kind only. On the 28 live revenueagent.co pages these three made about 50 of 206 judge fails. Procedure:
+docs/SITE-GATE.md.
+
 1. **Code checks** (no keys, no cost): placeholder text (lorem ipsum, TODO, `{{ }}`, `undefined`, `[Your Name]`, John Doe,
    555-01xx), made-up clients shown as real ("Example Plumbing Co."), initials badges standing in for a logo,
    numbers with no source link next to them, claims that contradict the offer (per site rulebook, also inside JSON-LD),
