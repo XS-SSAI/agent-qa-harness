@@ -13,6 +13,20 @@ aqh site check --dir dist --base-url https://SITE --rulebook rulebooks/site-SITE
 Fix every FAIL and rerun until the only problem left is `judges_required` (ERROR). That ERROR means
 "code checks clean, judges still to run".
 
+### Design proof (rulebooks with `[design_proof] required = true`)
+
+The site source must hold `design-proof.json`: one item per borrowed component or screen pattern
+(21st.dev, Mobbin or any other source), each with `id`, `vendor`, `ref`, `files[].path`, `pages` and
+`markers`. The check is code only and costs nothing. It FAILs when the file is missing, when a listed
+path does not exist under `--src`, or when none of the item's markers appears in its source files or in
+the built HTML of its pages. Without `--src` it is an ERROR. Builders add a marker on each component's
+root element, for example `data-ref="21st:26891"`; an existing credit comment also counts if it is listed.
+
+With `require_skill_events = true` the file also needs `skills_evidence`: one entry per builder session with each
+Skill call's `skill`, `event_id` and `at` from the session transcript, or `"status": "no evidence"`. A self-reported
+skills list without event ids fails. `required_skills` must each appear at least once with an event id. The check
+confirms ids are given; it can't open transcripts to confirm they are real.
+
 ## 2. Judges (on the owner's PC, where the judge keys are)
 
 Cloud sessions have no judge keys and can't reach OpenRouter, so this step runs in a Claude Code session on the

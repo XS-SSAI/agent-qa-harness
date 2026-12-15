@@ -38,6 +38,7 @@ except ModuleNotFoundError:  # pragma: no cover
     tomllib = None
 
 from .qa.gate import HIDDEN_UNICODE, SECRET
+from .design_proof import check_design_proof
 
 VOID = {"area", "base", "br", "col", "embed", "hr", "img", "input", "link", "meta", "source", "track", "wbr"}
 BLOCK = {"p", "li", "td", "th", "dd", "dt", "figcaption", "blockquote", "h1", "h2", "h3", "h4", "h5", "h6", "caption", "summary"}
@@ -687,6 +688,7 @@ def run_site(site_dir: str, base_url: str = "", rulebook: str | None = None, rub
     for pg in pages.values():
         findings += check_page(pg, rb, ctx, base_url)
     findings += check_site(pages, rb)
+    findings += check_design_proof(pages, src, rb, Finding)
     if net:
         findings += check_external(ctx.get("__external__", {}))
     judge_log = {}
@@ -704,7 +706,7 @@ def run_site(site_dir: str, base_url: str = "", rulebook: str | None = None, rub
     if src:
         map_to_source(findings, Path(src))
     verdicts = page_verdicts(list(pages.values()), findings)
-    overall = "FAIL" if "FAIL" in verdicts.values() else "ERROR" if ("ERROR" in verdicts.values() or any(f.page == "(site)" and f.status == "ERROR" for f in findings)) else "PASS"
+    overall = "FAIL" if ("FAIL" in verdicts.values() or any(f.page == "(site)" and f.status == "FAIL" for f in findings)) else "ERROR" if ("ERROR" in verdicts.values() or any(f.page == "(site)" and f.status == "ERROR" for f in findings)) else "PASS"
     return {
         "verdict": overall, "checked_at": time.strftime("%Y-%m-%dT%H:%M:%S%z"), "dir": str(d), "base_url": base_url,
         "rulebook": rb["_path"], "rubric": rubric or "", "judges": judges, "external_links_checked": net,
@@ -722,9 +724,12 @@ def report_md(r: dict, title: str = "Site gate") -> str:
            f"Judges: {', '.join(r['judge_log'].get('presets', [])) or 'not run'}"
            + (f" (spend ${r['judge_log'].get('usd', 0):.4f})" if r.get('judge_log') else "")
            + f". External links: {'checked' if r['external_links_checked'] else 'not checked'}.", ""]
-    site = [f for f in fs if f.page == "(site)"]
+    site = [f for f in fs if f.page == "(site)" and f.status == "ERROR"]
     if site:
         out += ["## Run problems (ERROR, rerun needed)", ""] + [f"- {f.check}: {f.why}" for f in site] + [""]
+    site_fail = [f for f in fs if f.page == "(site)" and f.status == "FAIL"]
+    if site_fail:
+        out += ["## Site-wide fails", ""] + [f"- {f.check}: {f.why}" for f in site_fail] + [""]
     by_check: dict[str, int] = {}
     for f in fs:
         if f.status == "FAIL":
