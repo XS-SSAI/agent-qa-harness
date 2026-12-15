@@ -120,6 +120,18 @@ class Ctx:
                 if n.attrs.get("style"):
                     c.rules.append(Rule([], f"[style] {n.tag}", [(p.strip().lower(), v.strip()) for p, _, v in
                                                                   (d.partition(":") for d in n.attrs["style"].split(";")) if v], pg.path))
+        uniq: dict = {}
+        for r in c.rules:      # Astro inlines the same CSS into every page: one rule, counted once, first page named
+            key = (tuple(r.ctx), r.sel, tuple(r.decls))
+            if key in uniq:
+                uniq[key][1] += 1
+            else:
+                uniq[key] = [r, 0]
+        c.rules = []
+        for r, more in uniq.values():
+            if more:
+                r.origin = f"{r.origin} (+{more} more)"
+            c.rules.append(r)
         for r in c.rules:
             for p, v in r.decls:
                 if p.startswith("--"):
@@ -366,6 +378,8 @@ def _(ctx):
     labels = {"features", "our features", "services", "our services", "about", "about us", "benefits", "testimonials",
               "our team", "pricing", "overview", "solutions", "our solutions", "why choose us", "what we do", "contact"}
     for pg in ctx.pages.values():
+        if ctx.page_kind and ctx.page_kind(pg.path) in ("legal", "skip"):
+            continue                                   # §7 is about marketing copy; terms and privacy keep plain labels
         for n in pg.find("h2"):
             if n.text().strip(" .:!").lower() in labels:
                 yield pg.path, n.line, n.text(), "H2 is a label, not a claim"
@@ -437,6 +451,20 @@ def _(ctx):
                 yield pg.path, n.line, label_of(n)[:90], "arrow appended to the button label"
 
 
+INLINE = {"span", "a", "b", "strong", "em", "i", "small", "time", "abbr", "mark", "sup", "sub"}
+
+
+def _inline_text(n) -> str:
+    """Text of n and its inline descendants only, so separate cards or rows don't add up to one string."""
+    out = []
+    for c in n.children:
+        if isinstance(c, str):
+            out.append(c)
+        elif c.tag in INLINE and not c.hidden:
+            out.append(_inline_text(c))
+    return " ".join(out)
+
+
 def ctx_ctas(pg):
     return ctas(pg)
 
@@ -445,7 +473,7 @@ def ctx_ctas(pg):
 def _(ctx):
     for pg in ctx.pages.values():
         for n, t in pg.visible_blocks():
-            if t.count("·") >= 2:
+            if _inline_text(n).count("·") >= 2:
                 yield pg.path, n.line, t[:90], "middot meta string (A · B · C)"
 
 
@@ -571,13 +599,13 @@ def _(ctx):
             yield "(site)", 1, f"{r.sel[:50]}: {p}: {v[:40]} in {r.origin}", "pure black #000"
 
 
-@check("design-taste-frontend", "cta_label_short", "§4.5 Interactive UI States")
+@check("design-taste-frontend", "banned_default_serif", "§4.1 Typography")
 def _(ctx):
-    for pg in ctx.pages.values():
-        for n in ctas(pg):
-            w = len(label_of(n).split())
-            if w > 3:
-                yield pg.path, n.line, label_of(n)[:90], f"button label of {w} words (limit 3)"
+    for r, p, v in ctx.decls(r"font-family|font"):
+        for f in fam_list(ctx, v):
+            if re.fullmatch(r"fraunces( variable)?|instrument[ _]serif", f):
+                yield "(site)", 1, f"{r.sel[:50]}: {f} in {r.origin}", "Fraunces or Instrument Serif, banned as default fonts"
+                break
 
 
 @check("design-taste-frontend", "filler_words", "§9.D")

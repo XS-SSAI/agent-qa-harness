@@ -82,7 +82,7 @@ class BadTrap(_Base, unittest.TestCase):
             "frontend-design": {"arrow_on_cta", "middot_meta", "fake_numbering"},
             "impeccable": {"letter_spacing", "z_index", "reveal_gates_content", "side_stripe", "gradient_text"},
             "ui-ux-pro-max": {"zoom_allowed", "heading_order", "form_labels", "emoji_icons", "lazy_images"},
-            "design-taste-frontend": {"no_em_dash", "no_pure_black", "cta_label_short", "filler_words"},
+            "design-taste-frontend": {"no_em_dash", "no_pure_black", "banned_default_serif", "filler_words"},
             "landing-page-conversion-simplification": {"cta_above_first_h2", "no_placeholder_labels", "button_names_outcome", "no_fake_urgency"},
         }
         got = self.fails(r)
@@ -194,6 +194,40 @@ class Css(unittest.TestCase):
             self.assertIn("skill:21st-dev-components:works_at_390", got)
         finally:
             shutil.rmtree(tmp)
+
+    def _pages(self, files):
+        tmp = Path(tempfile.mkdtemp())
+        self.addCleanup(shutil.rmtree, tmp)
+        pages = {}
+        for rel, html in files.items():
+            f = tmp / rel
+            f.parent.mkdir(parents=True, exist_ok=True)
+            f.write_text(html)
+            pg = S.Page.load(f, tmp)
+            pages[pg.path] = pg
+        return pages, tmp
+
+    def test_same_inline_css_on_many_pages_is_one_finding(self):
+        css = "<style>.x{transition:all .2s}</style>"
+        pages, tmp = self._pages({f"p{i}/index.html": f"<html><head>{css}</head><body><p>Hi</p></body></html>" for i in range(5)})
+        fs = [f for f in K.run_skill_checks(pages, tmp, None, {"design_proof": {"required_skills": ["anti-slop-frontend-design"]}}, S.Finding)
+              if f.check.endswith("transition_all")]
+        self.assertEqual(len(fs), 1)
+        self.assertIn("/p0/", fs[0].snippet)
+
+    def test_legal_page_label_h2_is_fine(self):
+        pages, tmp = self._pages({"terms/index.html": "<html><body><h2>Contact</h2></body></html>",
+                                  "index.html": "<html><body><h2>Contact</h2></body></html>"})
+        rb = {"design_proof": {"required_skills": ["premium-site-design-standard"]}, "page_kinds": {"legal": ["^/terms/"]}}
+        fs = K.run_skill_checks(pages, tmp, None, rb, S.Finding, S.page_kind)
+        self.assertEqual({f.page for f in fs if f.check.endswith("h2_claim_not_label")}, {"/"})
+
+    def test_middots_in_separate_cards_dont_add_up(self):
+        pages, tmp = self._pages({"index.html": '<html><body><a href="/a"><div>Guide</div><p>PDF · 2 pages</p><p>PDF · 3 pages</p></a>'
+                                                '<p>Free guide · PDF · 2 pages</p></body></html>'})
+        fs = [f for f in K.run_skill_checks(pages, tmp, None, {"design_proof": {"required_skills": ["frontend-design"]}}, S.Finding)
+              if f.check.endswith("middot_meta")]
+        self.assertEqual([f.snippet for f in fs], ["Free guide · PDF · 2 pages"])
 
 
 if __name__ == "__main__":

@@ -822,6 +822,20 @@ def fetch_site(base_url: str, out: str, limit: int = 200, timeout: int = 20) -> 
             u = urlparse(urljoin(base + path, href))
             if u.netloc == host and not re.search(r"\.(png|jpe?g|webp|svg|gif|pdf|xml|txt|css|js|woff2?|ico)$", u.path, re.I):
                 queue.append(u.path)
+        for tag in re.findall(r"<link\b[^>]*>", html, re.I):   # same-host stylesheets, for the skill checks' CSS rules
+            m = re.search(r"""href=["']?([^"' >]+)""", tag)
+            if not (m and re.search(r"rel=[\"']?stylesheet", tag, re.I)):
+                continue
+            u = urlparse(urljoin(base + path, m.group(1)))
+            css_f = d / u.path.lstrip("/")
+            if u.netloc != host or not u.path.endswith(".css") or css_f.exists():
+                continue
+            try:
+                _, _, css = get(base + u.path)
+                css_f.parent.mkdir(parents=True, exist_ok=True)
+                css_f.write_text(css, encoding="utf-8")
+            except Exception:  # noqa: BLE001
+                pass
     return saved
 
 
