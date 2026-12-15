@@ -16,3 +16,10 @@ why = "same as 'no calls': the offer is more calls from Google, so avoiding call
 [[contradiction]]
 pattern = "\\b(?:rank|get) you (?:#\\s?1|first|to the top)\\b"
 why = "no one can promise a Google ranking; the offer only promises the weekly work"
+
+# Every 21st.dev / Mobbin / other borrowed component is listed in design-proof.json at the source root,
+# with its file paths, pages and a marker (data-ref="vendor:id" or the builder's credit comment).
+# Needs --src. Missing file, missing path or missing marker = FAIL.
+[design_proof]
+required = true
+file = "design-proof.json"
