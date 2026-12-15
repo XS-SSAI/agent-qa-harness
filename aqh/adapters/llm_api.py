@@ -38,10 +38,20 @@ def _scrub(msg: str, key: str) -> str:
     return msg.replace(key, "[hidden]") if key else msg
 
 
+def resolve_preset(preset: str) -> dict:
+    """A named preset, "or:<openrouter model id>" (any OpenRouter model, cost from OpenRouter's reply), or openai-compat."""
+    if preset in PRESETS:
+        return dict(PRESETS[preset])
+    if preset.startswith("or:"):
+        from ..families import family
+        model = preset[3:]
+        return dict(url="https://openrouter.ai/api/v1/chat/completions", model=model, key="OPENROUTER_API_KEY", price=None, family=family(model))
+    return dict(url=os.environ["AQH_BASE_URL"].rstrip("/") + "/chat/completions", model=os.environ["AQH_MODEL"],
+                key=os.environ.get("AQH_KEY_ENV", "AQH_API_KEY"), price=None, family="unknown")
+
+
 def chat(preset: str, system: str, user: str, max_tokens: int = 4000, temperature: float = 0.2, json_mode: bool = False, tag: str = "") -> tuple[str, dict]:
-    cfg = dict(PRESETS[preset]) if preset in PRESETS else dict(
-        url=os.environ["AQH_BASE_URL"].rstrip("/") + "/chat/completions", model=os.environ["AQH_MODEL"],
-        key=os.environ.get("AQH_KEY_ENV", "AQH_API_KEY"), price=None, family="unknown")
+    cfg = resolve_preset(preset)
     key = os.environ.get(cfg["key"], "")
     if not key:
         raise RuntimeError(f"env var {cfg['key']} is not set (needed for {preset})")

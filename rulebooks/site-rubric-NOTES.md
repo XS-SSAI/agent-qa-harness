@@ -1,0 +1,9 @@
+# site-rubric.json notes (2026-12-11)
+
+- Read: the SEO · GEO · AEO Playbook Notion database (all 105 rows: 88 original P01-P88 plus 17 rows added from the gap work); the "SEO Playbook vs Experts Panel: gap list" Claude Doc (high-impact gaps G01-G17 only); and, in the cited-by-ai-website channel, the CITED method page and the AI citation readiness checker page (21 page checks under C/I/T/E/D).
+- Playbook: 23 items (PB-01..PB-23). About 75 rows skipped as not page-checkable (research, keyword planning, GSC/Bing, off-page links and distribution, monitoring, site-wide build, process); about 7 skipped as regex/code checks (title/meta/slug keyword placement, WebP format, schema, sitemap/robots/llms.txt, load time). The 17 gap-derived rows were handled under GAP-xx, not duplicated.
+- CITED: 18 items. The method page and the checker use different letters (method: Context, Intent map, Track, Extractable, Distribute; checker: Context, Intent, Trust, Extractable, Discoverable). Used the checker's page-level version. 4 Discoverable checks skipped (indexing, robots.txt, inbound links, off-site mentions are not page-checkable); CITED-D1 (content present in HTML text) was added from the method's "clean HTML" point so D has one page item.
+- Expert gaps: 11 items from 9 of the 17 high-impact gaps (G01, G02, G05, G06, G08, G12, G13, G14, G15). Skipped 8 as off-page or site-wide: G03, G04, G17 (Google Business Profile), G07 (third-party citations), G09 (server logs), G10 (Search Console), G11 (link vetting), G16 (sitemaps/canonicals, a code check). G08's "no heading tags in navigation" is regex-checkable and left to code.
+- Overlaps resolved in favour of CITED items (answer-first opening, question headings, tables, FAQ, sourced claims, no superlatives).
+- No source rule was specific to legal pages, so no item uses applies_to "legal"; "all" items like CITED-C1/C2 may need to be waived for legal pages by the judge.
+- Everything opened; nothing failed to load.

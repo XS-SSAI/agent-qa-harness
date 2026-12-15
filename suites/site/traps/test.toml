@@ -1,0 +1,6 @@
+extends = "../../../rulebooks/site-default.toml"
+judges_required = 0
+stat_allow = ["\\$99"]
+[[contradiction]]
+pattern = "\\bno calls?\\b"
+why = "the offer sells more calls"

@@ -1,0 +1,72 @@
+{
+ "items": [
+  {
+   "id": "steps",
+   "vendor": "21st",
+   "ref": "26891",
+   "files": [
+    {
+     "path": "src/components/Steps.astro"
+    }
+   ],
+   "pages": [
+    "/"
+   ],
+   "markers": [
+    "data-ref=\"21st:26891\""
+   ]
+  }
+ ],
+ "skills_evidence": [
+  {
+   "session": "builder-1",
+   "skill_calls": [
+    {
+     "skill": "premium-site-design-standard",
+     "event_id": "ev-0",
+     "at": "2026-12-15T18:00:00Z"
+    },
+    {
+     "skill": "anti-slop-frontend-design",
+     "event_id": "ev-1",
+     "at": "2026-12-15T18:00:00Z"
+    },
+    {
+     "skill": "frontend-design",
+     "event_id": "ev-2",
+     "at": "2026-12-15T18:00:00Z"
+    },
+    {
+     "skill": "21st-dev-components",
+     "event_id": "ev-3",
+     "at": "2026-12-15T18:00:00Z"
+    },
+    {
+     "skill": "ui-ux-pro-max",
+     "event_id": "ev-4",
+     "at": "2026-12-15T18:00:00Z"
+    },
+    {
+     "skill": "impeccable",
+     "event_id": "ev-5",
+     "at": "2026-12-15T18:00:00Z"
+    },
+    {
+     "skill": "design-taste-frontend",
+     "event_id": "ev-6",
+     "at": "2026-12-15T18:00:00Z"
+    },
+    {
+     "skill": "landing-page-conversion-simplification",
+     "event_id": "ev-7",
+     "at": "2026-12-15T18:00:00Z"
+    },
+    {
+     "skill": "ux-readability-and-page-length",
+     "event_id": "ev-8",
+     "at": "2026-12-15T18:00:00Z"
+    }
+   ]
+  }
+ ]
+}
