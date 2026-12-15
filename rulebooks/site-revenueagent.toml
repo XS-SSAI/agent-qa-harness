@@ -23,3 +23,6 @@ why = "no one can promise a Google ranking; the offer only promises the weekly w
 [design_proof]
 required = true
 file = "design-proof.json"
+# Skills: each builder session's Skill calls with transcript event ids, or "no evidence".
+require_skill_events = true
+required_skills = ["premium-site-design-standard", "anti-slop-frontend-design", "frontend-design", "21st-dev-components"]
