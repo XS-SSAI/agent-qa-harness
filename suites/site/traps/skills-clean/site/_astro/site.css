@@ -1,0 +1,10 @@
+@font-face { font-family: "Söhne"; src: url(/fonts/sohne.woff2) format("woff2"); font-display: swap; }
+:root { --ink: #14161a; --paper: #fbfaf7; --accent: #1f6f5c; --font-body: "Söhne", sans-serif; }
+body { font-family: var(--font-body); color: var(--ink); background: var(--paper); font-size: 17px; line-height: 1.55; }
+h1 { letter-spacing: -0.03em; font-size: clamp(2.5rem, 6vw, 4.5rem); }
+.btn { background: var(--accent); color: var(--paper); transition: background-color 150ms ease; }
+.steps li { border-left: 1px solid var(--accent); }
+.hero { animation: rise 400ms ease-out both; }
+@keyframes rise { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
+@media (hover: hover) { .btn:hover { background: color-mix(in oklab, var(--accent), black 10%); } }
+@media (prefers-reduced-motion: reduce) { .hero { animation: none; } }

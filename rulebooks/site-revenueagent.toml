@@ -25,4 +25,8 @@ required = true
 file = "design-proof.json"
 # Skills: each builder session's Skill calls with transcript event ids, or "no evidence".
 require_skill_events = true
-required_skills = ["premium-site-design-standard", "anti-slop-frontend-design", "frontend-design", "21st-dev-components"]
+# Each skill here must show a transcript event AND pass its own checks (aqh/skill_checks.py) to count as used.
+# The Dec 15 revamp added the last five.
+required_skills = ["premium-site-design-standard", "anti-slop-frontend-design", "frontend-design", "21st-dev-components",
+                   "ui-ux-pro-max", "impeccable", "design-taste-frontend", "landing-page-conversion-simplification",
+                   "ux-readability-and-page-length"]

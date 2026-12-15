@@ -27,6 +27,40 @@ Skill call's `skill`, `event_id` and `at` from the session transcript, or `"stat
 skills list without event ids fails. `required_skills` must each appear at least once with an event id. The check
 confirms ids are given; it can't open transcripts to confirm they are real.
 
+**Element tokens.** Every 21st.dev or Mobbin item in `design-proof.json` must use the site's own fonts and colors
+(`design_proof_tokens`). Its listed source files and the marked element in the built page FAIL on a hard-coded color
+that isn't one of the site's token values (custom properties such as `--accent`), a Tailwind default-palette color
+class (`bg-indigo-500`, `text-[#hex]`), or a font family the site doesn't define (`@font-face` or a `--font-*`
+token). `var(--x)` always counts as on-token. The fail names the element, the file and the off-token values.
+Turn it off for one site with `check_tokens = false` under `[design_proof]`.
+
+### Skill checks (rulebooks that list `required_skills`)
+
+A skill only counts as used when the transcript shows it was called **and** the built site follows its rules.
+`aqh/skill_checks.py` holds 4 or 5 code checks per skill, each taken from that skill's SKILL.md and citing the
+section, run on the built HTML and its CSS (inline, `style=""` and linked local stylesheets). Check names are
+`skill:<skill>:<check>`; a FAIL fails its page, or the site when it comes from CSS.
+
+| Skill | Code checks |
+|---|---|
+| 21st-dev-components | no demo/lorem/placeholder content, reduced-motion fallback, viewport fits 390px, an element is listed (or `no_21st_reason`) |
+| ux-readability-and-page-length | paragraphs (R1), sentences (R2), H1 and duplicate H2s (R3), home sections ≤8 (R4), no TODO/[n]/Preview markers (R12) |
+| premium-site-design-standard | ≤2 font families, `font-display: swap`, hover inside `@media (hover:hover)`, H2 not a bare label, images with width/height |
+| anti-slop-frontend-design | gradient text, stock indigo, `transition: all`, side-stripe borders, "unlock the power/seamless/supercharge" |
+| frontend-design | arrow appended to buttons, middot meta strings, decorative numbers (01, 1/7, Slide 2), cream + terracotta pair |
+| impeccable | letter-spacing ≥ -0.04em (≥ -0.05em when premium is also required: premium wins), no 999/9999 z-index, reveals don't hide content without JS, side stripes, gradient text |
+| ui-ux-pro-max | zoom not blocked, no heading jumps, labelled fields, no emoji icons, lazy images below the first three |
+| design-taste-frontend | no em/en dashes (incl. alt), no pure #000, Fraunces and Instrument Serif banned (§4.1), filler words and generic names |
+| landing-page-conversion-simplification | a button before the first H2, no placeholder-only labels, buttons say what happens, no fake urgency |
+
+Copy rules that need a reader are judge items in `rulebooks/site-skill-rubric.json` (H1 with a verb, H2 claims,
+answer-first summary, plain headline, sourced trust signals); they are added to the judge rubric only for required
+skills. Rules that need eyes on the rendered page (palette mood, card grids, collage look) are not covered yet.
+
+The report has a **Skills** table: called, code checks failed, judge items failed, used. A required skill with no
+checks written is an ERROR. To waive one check for a site, add `[skill_checks] waive = ["skill:<skill>:<check>"]`
+with the reason in a comment. Enabled today for `site-revenueagent.toml` only.
+
 ## 2. Judges (on the owner's PC, where the judge keys are)
 
 Cloud sessions have no judge keys and can't reach OpenRouter, so this step runs in a Claude Code session on the
