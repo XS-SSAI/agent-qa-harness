@@ -39,6 +39,7 @@ except ModuleNotFoundError:  # pragma: no cover
 
 from .qa.gate import HIDDEN_UNICODE, SECRET
 from .design_proof import check_design_proof
+from .skill_checks import run_skill_checks, judge_items as skill_judge_items, summarize as skill_summary
 
 VOID = {"area", "base", "br", "col", "embed", "hr", "img", "input", "link", "meta", "source", "track", "wbr"}
 BLOCK = {"p", "li", "td", "th", "dd", "dt", "figcaption", "blockquote", "h1", "h2", "h3", "h4", "h5", "h6", "caption", "summary"}
@@ -689,6 +690,7 @@ def run_site(site_dir: str, base_url: str = "", rulebook: str | None = None, rub
         findings += check_page(pg, rb, ctx, base_url)
     findings += check_site(pages, rb)
     findings += check_design_proof(pages, src, rb, Finding)
+    findings += run_skill_checks(pages, d, src, rb, Finding, page_kind)
     if net:
         findings += check_external(ctx.get("__external__", {}))
     judge_log = {}
@@ -696,7 +698,9 @@ def run_site(site_dir: str, base_url: str = "", rulebook: str | None = None, rub
         if not rubric or not Path(rubric).is_file():
             findings.append(Finding("judge_ran", "ERROR", "(site)", 1, "", "judges asked for but no rubric file"))
         else:
-            jf, judge_log = run_judges(list(pages.values()), json.loads(Path(rubric).read_text(encoding="utf-8")), rb, judges, judge_presets_list)
+            rub = json.loads(Path(rubric).read_text(encoding="utf-8"))
+            rub["items"] = list(rub["items"]) + skill_judge_items(rb)
+            jf, judge_log = run_judges(list(pages.values()), rub, rb, judges, judge_presets_list)
             findings += jf
     need = int(rb.get("judges_required", 0))
     if judges < need:
@@ -713,6 +717,7 @@ def run_site(site_dir: str, base_url: str = "", rulebook: str | None = None, rub
         "builder_session": builder_session, "checker_session": checker_session,
         "pages": {p: {"verdict": v, "sha256": pages[p].sha256} for p, v in verdicts.items()},
         "findings": [asdict(f) for f in findings], "judge_log": judge_log,
+        "skills": skill_summary(findings, rb, src, bool(judges)),
     }
 
 
@@ -730,6 +735,13 @@ def report_md(r: dict, title: str = "Site gate") -> str:
     site_fail = [f for f in fs if f.page == "(site)" and f.status == "FAIL"]
     if site_fail:
         out += ["## Site-wide fails", ""] + [f"- {f.check}: {f.why}" for f in site_fail] + [""]
+    if r.get("skills"):
+        out += ["## Skills (used = transcript event + every check for that skill passed)", "",
+                "| Skill | Called | Code checks failed | Judge items failed | Used |", "|---|---|---|---|---|"]
+        for sk, v in r["skills"].items():
+            out.append(f"| {sk} | {'yes' if v['event'] else 'no'} | {', '.join(v['checks_failed']) or 'none'} of {v['checks']} | "
+                       f"{(', '.join(v['judge_failed']) or 'none') if v['judged'] else 'not judged'} | {'YES' if v['used'] else 'no'} |")
+        out.append("")
     by_check: dict[str, int] = {}
     for f in fs:
         if f.status == "FAIL":

@@ -1,0 +1,16 @@
+{
+  "version": "2026-12-15",
+  "about": "Judge items for design-skill rules that need a reader, not code. Each item names its skill and the SKILL.md section. They are only asked when the rulebook requires that skill (aqh/skill_checks.py). Judges read page text, so rules that need eyes on the rendered page are not here.",
+  "items": [
+    {"id": "SK-PREM-01", "skill": "premium-site-design-standard", "source": "premium-site-design-standard §7 Copy rhythm rules", "applies_to": "money",
+     "rule": "The H1 is about 6 to 8 words and contains a verb (an action), not only a noun label."},
+    {"id": "SK-PREM-02", "skill": "premium-site-design-standard", "source": "premium-site-design-standard §7 Copy rhythm rules", "applies_to": "all",
+     "rule": "Every content H2 states a claim (what the reader gets or learns), not a bare label such as 'Features' or 'Our services'. FAQ, footer and navigation headings don't count."},
+    {"id": "SK-UX-01", "skill": "ux-readability-and-page-length", "source": "ux-readability-and-page-length §1 R5", "applies_to": "all",
+     "rule": "Directly under the H1 and before the first H2, one or two sentences answer the page's main question with specifics (names, prices or counts), and the text before the first H2 is 100 words or fewer."},
+    {"id": "SK-LP-01", "skill": "landing-page-conversion-simplification", "source": "landing-page-conversion-simplification §1 Above the fold first", "applies_to": "money",
+     "rule": "The headline says in plain words what the visitor gets; a first-time visitor would not need to decode a slogan or wordplay to know what is sold."},
+    {"id": "SK-LP-02", "skill": "landing-page-conversion-simplification", "source": "landing-page-conversion-simplification §0 Hard gates", "applies_to": "all",
+     "rule": "Every trust signal on the page (reviews, client names or logos, counts, awards, guarantees) names its source or is something the business itself can show; none reads as invented."}
+  ]
+}
