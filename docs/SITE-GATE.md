@@ -48,7 +48,7 @@ section, run on the built HTML and its CSS (inline, `style=""` and linked local 
 | premium-site-design-standard | ≤2 font families, `font-display: swap`, hover inside `@media (hover:hover)`, H2 not a bare label, images with width/height |
 | anti-slop-frontend-design | gradient text, stock indigo, `transition: all`, side-stripe borders, "unlock the power/seamless/supercharge" |
 | frontend-design | arrow appended to buttons, middot meta strings, decorative numbers (01, 1/7, Slide 2), cream + terracotta pair |
-| impeccable | letter-spacing ≥ -0.04em, no 999/9999 z-index, reveals don't hide content without JS, side stripes, gradient text |
+| impeccable | letter-spacing ≥ -0.04em (≥ -0.05em when premium is also required: premium wins), no 999/9999 z-index, reveals don't hide content without JS, side stripes, gradient text |
 | ui-ux-pro-max | zoom not blocked, no heading jumps, labelled fields, no emoji icons, lazy images below the first three |
 | design-taste-frontend | no em/en dashes (incl. alt), no pure #000, Fraunces and Instrument Serif banned (§4.1), filler words and generic names |
 | landing-page-conversion-simplification | a button before the first H2, no placeholder-only labels, buttons say what happens, no fake urgency |

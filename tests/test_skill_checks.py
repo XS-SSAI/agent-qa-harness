@@ -229,6 +229,14 @@ class Css(unittest.TestCase):
               if f.check.endswith("middot_meta")]
         self.assertEqual([f.snippet for f in fs], ["Free guide · PDF · 2 pages"])
 
+    def test_premium_wins_tight_tracking(self):
+        pages, tmp = self._pages({"index.html": "<html><head><style>.stat{letter-spacing:-0.045em}.x{letter-spacing:-0.06em}</style></head><body><p>Hi</p></body></html>"})
+        def hits(skills):
+            return sorted(f.snippet.split(":")[0] for f in K.run_skill_checks(pages, tmp, None, {"design_proof": {"required_skills": skills}}, S.Finding)
+                          if f.check.endswith("letter_spacing"))
+        self.assertEqual(hits(["impeccable"]), [".stat", ".x"])
+        self.assertEqual(hits(["impeccable", "premium-site-design-standard"]), [".x"])
+
 
 if __name__ == "__main__":
     unittest.main()

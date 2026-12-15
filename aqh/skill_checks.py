@@ -103,6 +103,7 @@ class Ctx:
     src: Path | None
     proof: dict | None
     page_kind: object = None
+    skills: tuple = ()
     rules: list = field(default_factory=list)
     root_vars: dict = field(default_factory=dict)
 
@@ -494,12 +495,18 @@ def _(ctx):
 
 # ---------------------------------------------------------------- impeccable
 
+# Conflict settled by César (15 Dec 2026): where premium-site-design-standard is also required,
+# premium wins. Its type scale asks for display tracking near -0.045em, so the floor drops to -0.05em.
+TRACK_FLOOR, TRACK_FLOOR_PREMIUM = -0.04, -0.05
+
+
 @check("impeccable", "letter_spacing", "Typography")
 def _(ctx):
+    floor = TRACK_FLOOR_PREMIUM if "premium-site-design-standard" in ctx.skills else TRACK_FLOOR
     for r, p, v in ctx.decls(r"letter-spacing"):
         m = re.search(r"(-?[\d.]+)em", ctx.resolve(v))
-        if m and float(m.group(1)) < -0.04:
-            yield "(site)", 1, f"{r.sel[:60]}: {v} in {r.origin}", "letter-spacing tighter than -0.04em"
+        if m and float(m.group(1)) < floor - 1e-9:
+            yield "(site)", 1, f"{r.sel[:60]}: {v} in {r.origin}", f"letter-spacing tighter than {floor}em"
 
 
 @check("impeccable", "z_index", "Layout")
@@ -764,6 +771,7 @@ def run_skill_checks(pages: dict, site_dir, src, rb: dict, finding_cls, page_kin
             proof = None
     ctx = Ctx.build(pages, Path(site_dir) if site_dir else None, Path(src) if src else None, proof,
                     (lambda p: page_kind(p, rb)) if page_kind else None)
+    ctx.skills = tuple(skills)
     waive = set((rb.get("skill_checks") or {}).get("waive", []))
     out = []
     if tokens:
