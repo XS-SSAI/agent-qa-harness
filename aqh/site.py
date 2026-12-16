@@ -624,6 +624,11 @@ def run_judges(pages: list[Page], rubric: dict, rb: dict, n: int, explicit: list
         if invented and len(presets) == 1:
             F.append(Finding("rubric:invented", "FAIL", pg.path, 1, "; ".join(invented)[:110], "judge flagged made-up or unsupported claims", "judge"))
     log["usd"] = round(usd, 4)
+    if pages and not log["pages"]:
+        # Judges asked for but no page reached them (all noindex, legal, skipped or with no fitting item): that is not a pass.
+        F.append(Finding("judge_ran", "ERROR", "(site)", 1, "",
+                         f"judges ran on 0 of {len(pages)} pages; noindex pages are skipped unless the rulebook sets "
+                         "judge_noindex = true (a private preview is noindex)", "judge"))
     return F, log
 
 

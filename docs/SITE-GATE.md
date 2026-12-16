@@ -87,6 +87,9 @@ py -m aqh spend
 - A rubric item is only asked where it fits: image alt text only on pages with content images, the city-swap test
   only on location pages, the chart item only on guides over 1,500 words.
 - A page fails a rubric item when most judges fail it (2 of 3).
+- A run where the judges read no page ends ERROR (`judge_ran`), never PASS. A private preview is noindex on every
+  page and noindex pages are skipped, so judge a preview with a local rulebook that extends the site's and sets
+  `judge_noindex = true`.
 
 ## 3. Verdict and publish
 

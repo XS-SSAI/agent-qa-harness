@@ -2,6 +2,10 @@
 
 ## Unreleased: site gate v1 (`aqh site`)
 
+No page judged is ERROR (16 Dec, found on privacitas.com): every page of a private preview is noindex and the judges
+skip noindex pages, so `--judges 3` read nothing and the gate could still PASS. A judged run that reaches 0 pages now ends
+ERROR (`judge_ran`) and says to set `judge_noindex = true`. Tests in tests/test_site_v1.py.
+
 False positives fixed (16 Dec, found on privacitas.com): the `font:` shorthand read the weight ("500") as the start of
 the family, so 2 fonts counted as 52; a web address with `/home/` in its path (garanteprivacy.it/home/docweb/...)
 counted as a local file path; "your company" in normal copy counted as demo content (now only the title-cased label
