@@ -2,6 +2,11 @@
 
 ## Unreleased: site gate v1 (`aqh site`)
 
+Site-wide technical SEO (16 Dec), once per build: sitemap (parses, lists every indexable page, no noindex, broken,
+off-host or non-canonical URL), robots.txt (no whole-site or page block for search engines or AI crawlers, points at
+the sitemap) and page speed on the home and money pages (offline page weight, plus Lighthouse when Chrome is there;
+missing Chrome = ERROR). Limits and money pages per site in `[sitemap]`, `[robots]`, `[speed]` and `money_pages`.
+
 A check for built website pages before they go live. `aqh site check --dir dist` reads every built HTML page.
 
 Judges on every gate (11 Dec): rulebooks set `judges_required = 3`; a run with fewer judges ends ERROR, never PASS.

@@ -1,0 +1,12 @@
+User-agent: *
+Allow: /
+Disallow: /drafts/
+
+# AI search and answer crawlers: welcome (CITED)
+User-agent: GPTBot
+User-agent: ClaudeBot
+User-agent: PerplexityBot
+User-agent: Google-Extended
+Allow: /
+
+Sitemap: https://example.test/sitemap-index.xml

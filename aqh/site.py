@@ -4,6 +4,8 @@ Two kinds of check, kept apart:
   code checks   deterministic, run offline on the built HTML (placeholders, fake clients, initials badges,
                 unsourced stats, claims that contradict the offer, broken internal links, missing meta/schema,
                 images without alt, hidden unicode, secrets, duplicate titles). A failed code check fails the page.
+  site checks   once per build, not page by page (aqh/site_tech.py): sitemap, robots.txt (AI crawlers allowed),
+                page speed on the home and money pages (offline page weight + Lighthouse). A failed one fails the run.
   rubric judges model judges from a different family than the builder grade each page against the site rubric
                 (Playbook, CITED, expert-database gaps). A judge that did not run makes the page ERROR, never FAIL.
 
@@ -40,10 +42,18 @@ except ModuleNotFoundError:  # pragma: no cover
 from .qa.gate import HIDDEN_UNICODE, SECRET
 from .design_proof import check_design_proof
 from .skill_checks import run_skill_checks, judge_items as skill_judge_items, summarize as skill_summary
+from .site_tech import run_tech_checks
 
 VOID = {"area", "base", "br", "col", "embed", "hr", "img", "input", "link", "meta", "source", "track", "wbr"}
 BLOCK = {"p", "li", "td", "th", "dd", "dt", "figcaption", "blockquote", "h1", "h2", "h3", "h4", "h5", "h6", "caption", "summary"}
 DEFAULT_RULEBOOK = Path(__file__).resolve().parents[1] / "rulebooks" / "site-default.toml"
+MERGE_TABLES = {"sitemap", "robots", "speed"}
+
+
+def site_files(d: Path) -> dict[str, str]:
+    """sha256 of robots.txt and every sitemap*.xml at the build root, so `verify` also catches a changed sitemap or robots."""
+    fs = [d / "robots.txt"] + sorted(d.glob("sitemap*.xml"))
+    return {f.name: hashlib.sha256(f.read_bytes()).hexdigest() for f in fs if f.is_file()}
 
 
 # ---------------------------------------------------------------- parsing
@@ -216,6 +226,8 @@ def load_rulebook(path: str | Path | None) -> dict:
         for k, v in rb.items():
             if isinstance(v, list) and isinstance(base.get(k), list):
                 base[k] = base[k] + v
+            elif k in MERGE_TABLES and isinstance(v, dict) and isinstance(base.get(k), dict):
+                base[k] = {**base[k], **v}   # a site sets only the thresholds it changes
             else:
                 base[k] = v
         rb = base
@@ -689,6 +701,8 @@ def run_site(site_dir: str, base_url: str = "", rulebook: str | None = None, rub
     for pg in pages.values():
         findings += check_page(pg, rb, ctx, base_url)
     findings += check_site(pages, rb)
+    tech, speed_log = run_tech_checks(ctx, d, rb, base_url, Finding)
+    findings += tech
     findings += check_design_proof(pages, src, rb, Finding)
     findings += run_skill_checks(pages, d, src, rb, Finding, page_kind)
     if net:
@@ -716,7 +730,8 @@ def run_site(site_dir: str, base_url: str = "", rulebook: str | None = None, rub
         "rulebook": rb["_path"], "rubric": rubric or "", "judges": judges, "external_links_checked": net,
         "builder_session": builder_session, "checker_session": checker_session,
         "pages": {p: {"verdict": v, "sha256": pages[p].sha256} for p, v in verdicts.items()},
-        "findings": [asdict(f) for f in findings], "judge_log": judge_log,
+        "findings": [asdict(f) for f in findings], "judge_log": judge_log, "speed_log": speed_log,
+        "site_files": site_files(d),
         "skills": skill_summary(findings, rb, src, bool(judges)),
     }
 
@@ -735,6 +750,14 @@ def report_md(r: dict, title: str = "Site gate") -> str:
     site_fail = [f for f in fs if f.page == "(site)" and f.status == "FAIL"]
     if site_fail:
         out += ["## Site-wide fails", ""] + [f"- {f.check}: {f.why}" for f in site_fail] + [""]
+    if r.get("speed_log", {}).get("pages"):
+        out += [f"## Page speed (Lighthouse, {r['speed_log']['form_factor']})", "",
+                "| Page | Performance | LCP | CLS | TBT |", "|---|---|---|---|---|"]
+        for p, m in r["speed_log"]["pages"].items():
+            fmt = lambda v, f: f.format(v) if v is not None else "n/a"  # noqa: E731
+            out.append(f"| {p} | {fmt(m['performance'], '{}')} | {fmt(m['lcp_ms'] and m['lcp_ms'] / 1000, '{:.1f} s')} | "
+                       f"{fmt(m['cls'], '{:.2f}')} | {fmt(m['tbt_ms'], '{:.0f} ms')} |")
+        out.append("")
     if r.get("skills"):
         out += ["## Skills (used = transcript event + every check for that skill passed)", "",
                 "| Skill | Called | Code checks failed | Judge items failed | Used |", "|---|---|---|---|---|"]
@@ -772,6 +795,13 @@ def verify(site_dir: str, receipt: str) -> tuple[bool, list[str]]:
             probs.append(f"{p}: file missing")
         elif hashlib.sha256(f.read_text(encoding="utf-8", errors="replace").encode()).hexdigest() != v["sha256"]:
             probs.append(f"{p}: changed after the gate ran")
+    now = site_files(d)
+    for name, sha in (r.get("site_files") or {}).items():
+        if name not in now:
+            probs.append(f"{name}: file missing")
+        elif now[name] != sha:
+            probs.append(f"{name}: changed after the gate ran")
+    probs += [f"{name}: not checked by the gate" for name in now if "site_files" in r and name not in r["site_files"]]
     known = set(r["pages"])
     rb_skip = []
     for f in d.rglob("*.html"):
@@ -883,7 +913,7 @@ def main(argv=None) -> int:
     out.mkdir(parents=True, exist_ok=True)
     (out / "report.json").write_text(json.dumps(r, indent=1, ensure_ascii=False), encoding="utf-8")
     (out / "report.md").write_text(report_md(r, a.title), encoding="utf-8")
-    receipt = {k: r[k] for k in ("verdict", "checked_at", "base_url", "rulebook", "judges", "builder_session", "checker_session", "pages")}
+    receipt = {k: r[k] for k in ("verdict", "checked_at", "base_url", "rulebook", "judges", "builder_session", "checker_session", "pages", "site_files")}
     receipt["skip_paths"] = load_rulebook(a.rulebook).get("skip_paths", [])
     (out / "gate-receipt.json").write_text(json.dumps(receipt, indent=1), encoding="utf-8")
     n = {k: sum(1 for x in r["pages"].values() if x["verdict"] == k) for k in ("PASS", "FAIL", "ERROR")}

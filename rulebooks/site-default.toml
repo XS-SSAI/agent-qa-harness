@@ -30,3 +30,43 @@ legal = ["^/(privacy|terms|refunds)/"]
 skip = ["^/404", "/sent/$"]
 # Pages about one city or area. Only these get the city-swap test (GAP-12). Empty match = site has none.
 location = ["^/(locations?|areas?|cities|service-areas?)/", "-in-[a-z0-9-]+/?$"]
+
+# ---- Site-wide technical SEO, checked once per build, not page by page (aqh/site_tech.py) ----
+# Money pages get the page speed checks along with the home page. Exact site paths, e.g. ["/pricing/", "/book/"].
+# Empty = the home page plus up to [speed].max_auto_pages pages of kind "money" (shallowest first).
+money_pages = []
+
+[sitemap]
+required = true
+# First file found is the start; a sitemap index is followed into its child sitemaps.
+files = ["sitemap-index.xml", "sitemap_index.xml", "sitemap.xml"]
+# Indexable pages that may stay out of the sitemap (regex on the site path). meta_exempt_paths are out already.
+exclude = []
+
+[robots]
+required = true
+search_crawlers = ["Googlebot", "Bingbot"]
+# CITED is the north star: AI crawlers must reach every indexable page.
+ai_crawlers = ["GPTBot", "OAI-SearchBot", "ChatGPT-User", "ClaudeBot", "Claude-SearchBot", "Claude-User",
+               "PerplexityBot", "Perplexity-User", "Google-Extended", "Applebot-Extended"]
+
+[speed]
+required = true
+max_auto_pages = 4
+# Offline page weight from the build (always runs). First load = HTML + CSS + JS + images not lazy-loaded.
+weight = true
+max_page_kb = 1600
+max_js_kb = 350
+max_css_kb = 150
+max_image_kb = 400
+max_render_blocking_scripts = 0
+# Lighthouse on the build served from localhost. Needs Chrome (CHROME_PATH) and `lighthouse` on PATH
+# (or AQH_LIGHTHOUSE="npx lighthouse"); missing = ERROR (rerun needed), never PASS.
+# Defaults fail only clear problems: score under 80, or Google's "poor" band for LCP, CLS and TBT.
+lighthouse = true
+form_factor = "mobile"
+runs = 1
+min_performance = 80
+max_lcp_ms = 4000
+max_cls = 0.25
+max_tbt_ms = 600

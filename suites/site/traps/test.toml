@@ -4,3 +4,6 @@ stat_allow = ["\\$99"]
 [[contradiction]]
 pattern = "\\bno calls?\\b"
 why = "the offer sells more calls"
+[speed]
+# Unit tests run without Chrome; test_site_v1 covers Lighthouse with a fake run.
+lighthouse = false
