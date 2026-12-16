@@ -2,6 +2,13 @@
 
 ## Unreleased: site gate v1 (`aqh site`)
 
+False positives fixed (16 Dec, found on privacitas.com): the `font:` shorthand read the weight ("500") as the start of
+the family, so 2 fonts counted as 52; a web address with `/home/` in its path (garanteprivacy.it/home/docweb/...)
+counted as a local file path; "your company" in normal copy counted as demo content (now only the title-cased label
+"Your Company"); a made-up business inside a `template_classes` element (a marked specimen document) counted as a
+real client. New `rulebooks/site-privacitas.toml`: design proof on, plus the site's own rules (no prices, Spain not a
+market, no partner names, claims it can't back) as `[[contradiction]]` lines. Tests: tests/test_false_positives.py.
+
 A check for built website pages before they go live. `aqh site check --dir dist` reads every built HTML page.
 
 Judges on every gate (11 Dec): rulebooks set `judges_required = 3`; a run with fewer judges ends ERROR, never PASS.

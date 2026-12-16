@@ -186,6 +186,42 @@ def first_family(ctx: Ctx, v: str) -> str:
     return v.split(",")[0].strip().strip("\"'").lower()
 
 
+FONT_SIZE_TOKEN = re.compile(r"(?:[\d.]+(?:px|rem|em|%|pt|pc|vw|vh|vmin|vmax|ch|ex|lh|rlh|cqw|cqi|q|mm|cm|in)|0"
+                             r"|(?:xx?-|x{3}-)?(?:small|large)|medium|smaller|larger"
+                             r"|(?:clamp|calc|min|max)\(.*\))(?:/\S+)?", re.I)
+
+
+def font_shorthand_family(v: str) -> str:
+    """Family part of a `font:` shorthand ("500 13px/1.4 'Public Sans', sans-serif" -> "'Public Sans', sans-serif").
+
+    Style, variant, weight and stretch come before the size; the family is everything after the size token.
+    Returns "" for keyword values (inherit, caption, ...) that carry no size.
+    """
+    toks, cur, depth, quote = [], "", 0, ""
+    for ch in v.strip():
+        if quote:
+            cur += ch
+            quote = "" if ch == quote else quote
+        elif ch in "\"'":
+            cur, quote = cur + ch, ch
+        elif ch == "(":
+            cur, depth = cur + ch, depth + 1
+        elif ch == ")":
+            cur, depth = cur + ch, max(0, depth - 1)
+        elif ch.isspace() and depth == 0:
+            if cur:
+                toks.append(cur)
+            cur = ""
+        else:
+            cur += ch
+    if cur:
+        toks.append(cur)
+    for i, t in enumerate(toks[:-1]):
+        if FONT_SIZE_TOKEN.fullmatch(t):
+            return " ".join(toks[i + 1:])
+    return ""
+
+
 def fam_list(ctx: Ctx, v: str) -> list[str]:
     return [f.strip().strip("\"'").lower() for f in ctx.resolve(v).split(",") if f.strip()]
 
@@ -240,7 +276,7 @@ def _hover_ok(r: Rule) -> bool:
 
 @check("21st-dev-components", "no_demo_content", "§3 Port it properly")
 def _(ctx):
-    yield from _phrase(ctx, r"\blorem ipsum\b|\bdolor sit amet\b|\bJohn Doe\b|\bJane Doe\b|\bAcme( Inc| Corp)?\b|\bYour (Company|Brand|Logo)\b|\bplaceholder\b",
+    yield from _phrase(ctx, r"\blorem ipsum\b|\bdolor sit amet\b|\bJohn Doe\b|\bJane Doe\b|\bAcme( Inc| Corp)?\b|(?-i:\bYour (?:Company|Brand|Logo)\b)|\bplaceholder\b",
                        "demo or placeholder content left in")
     for pg in ctx.pages.values():
         for n in pg.find("img"):
@@ -347,10 +383,9 @@ def _(ctx):
         if r.sel == "@font-face":
             continue
         if p == "font":
-            m = re.search(r"\d(?:px|rem|em|%)?(?:/[\d.]+\w*)?\s+(.+)$", ctx.resolve(v))
-            if not m:
+            v = font_shorthand_family(ctx.resolve(v))
+            if not v:
                 continue
-            v = m.group(1)
         f = first_family(ctx, v)
         if f and f not in GENERIC_FONTS and not f.startswith("var("):
             fams.setdefault(f, r.origin)
@@ -609,6 +644,8 @@ def _(ctx):
 @check("design-taste-frontend", "banned_default_serif", "§4.1 Typography")
 def _(ctx):
     for r, p, v in ctx.decls(r"font-family|font"):
+        if p == "font":
+            v = font_shorthand_family(ctx.resolve(v))
         for f in fam_list(ctx, v):
             if re.fullmatch(r"fraunces( variable)?|instrument[ _]serif", f):
                 yield "(site)", 1, f"{r.sel[:50]}: {f} in {r.origin}", "Fraunces or Instrument Serif, banned as default fonts"
