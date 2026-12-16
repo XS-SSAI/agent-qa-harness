@@ -11,7 +11,9 @@ market, no partner names, claims it can't back) as `[[contradiction]]` lines. Te
 skips `mask`/`mask-image` declarations and canvas `addColorStop` stops that are only black, white or transparent, since
 those set transparency, not a visible color. A black, white or transparent stop inside a visible gradient is skipped too. A custom property used only inside mask
 properties (like `--mask:#000` in `mask-image`) no longer counts as pure black (`no_pure_black`) and is not taken as a
-palette color either, so a borrowed element that paints that color directly still fails.
+palette color either, so a borrowed element that paints that color directly still fails. A palette color at any alpha (`rgba(15,26,46,.08)` for
+`--navy-2: #0F1A2E`, also `rgb(r g b / a)` and 8-digit hex) now counts as on the palette in the element token check; any
+other rgba still fails. hsl()/oklch() are still compared literally.
 
 A check for built website pages before they go live. `aqh site check --dir dist` reads every built HTML page.
 

@@ -721,6 +721,32 @@ def _norm_color(c: str) -> str:
     return "#" + "".join(x * 2 for x in m.groups()) if m else c
 
 
+def _rgb(c: str):
+    """The (r, g, b) of a hex or rgb()/rgba() color literal, ignoring alpha; None for anything else."""
+    c = c.strip().lower()
+    m = re.fullmatch(r"#([0-9a-f]{3,4}|[0-9a-f]{6}|[0-9a-f]{8})", c)
+    if m:
+        h = m.group(1)
+        h = "".join(x * 2 for x in h) if len(h) in (3, 4) else h
+        return tuple(int(h[i:i + 2], 16) for i in (0, 2, 4))
+    m = re.fullmatch(r"rgba?\(\s*([\d.]+)(%?)[\s,]+([\d.]+)(%?)[\s,]+([\d.]+)(%?)\s*(?:[,/]\s*[\d.]+%?\s*)?\)", c)
+    if m:
+        vals = []
+        for v, pct in zip(m.group(1, 3, 5), m.group(2, 4, 6)):
+            x = float(v) * 2.55 if pct else float(v)
+            vals.append(int(round(x)))
+        return tuple(vals)
+    return None
+
+
+def on_palette(c: str, colors: set) -> bool:
+    """A color is on the palette when it is a token value, or a token color at any alpha (rgba of a palette color)."""
+    if _norm_color(c) in colors:
+        return True
+    rgb = _rgb(c)
+    return rgb is not None and rgb in {_rgb(t) for t in colors}
+
+
 def site_tokens(ctx: Ctx) -> tuple[set, set]:
     """Colors and font families the site defines as its own theme: values of custom properties (--x) and @font-face families."""
     colors, fonts = set(), set()
@@ -772,7 +798,7 @@ def element_token_findings(ctx: Ctx):
             t_ = re.sub(r"var\(\s*--[\w-]+\s*(?:,[^)]*)?\)", "", t)          # var(--x, fallback) is a token use
             t_ = re.sub(r"--[\w-]+\s*:[^;]*;", "", t_)                       # defining a token is fine
             t_ = _strip_masks(t_)                                            # mask colors are alpha only
-            off_c = sorted({c for c in COLOR_LIT.findall(t_) if _norm_color(c) not in colors})
+            off_c = sorted({c for c in COLOR_LIT.findall(t_) if not on_palette(c, colors)})
             off_tw = sorted({m.group(0) for m in TW_COLOR.finditer(t_)})
             off_f = set()
             for m in FONT_DECL.finditer(t_):
