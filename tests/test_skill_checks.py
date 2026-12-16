@@ -171,6 +171,84 @@ class ElementTokens(_Base, unittest.TestCase):
         self.assertIn("comic sans ms", fs[0]["why"])
         self.assertNotIn("#1f6f5c", fs[0]["why"])   # the site's own --accent value
 
+    def _site_with_css(self, extra_css):
+        site = self.tmp / "site"
+        shutil.copytree(TRAPS / "skills-clean/site", site)
+        css = site / "_astro/site.css"
+        css.write_text(css.read_text() + extra_css)
+        return site
+
+    def test_mask_only_variable_is_not_pure_black(self):
+        """privacitas.com, 16 Dec: --mask:#000 used only in mask-image isn't pure black and isn't a palette color."""
+        site = self._site_with_css(":root{--mask:#000}.hero img{mask-image:linear-gradient(var(--mask),transparent);"
+                                   "-webkit-mask-image:linear-gradient(var(--mask) 60%,transparent)}")
+        r = self.run_("skills-clean", site=site)
+        self.assertNotIn("skill:design-taste-frontend:no_pure_black", self.fails(r))
+
+    def test_variable_used_outside_masks_is_still_pure_black(self):
+        site = self._site_with_css(":root{--mask:#000}.hero img{mask-image:linear-gradient(var(--mask),transparent)}"
+                                   ".note{color:var(--mask)}")
+        r = self.run_("skills-clean", site=site)
+        self.assertIn("skill:design-taste-frontend:no_pure_black", self.fails(r))
+
+    def test_mask_only_variable_is_not_a_palette_color(self):
+        """--mask:#000 doesn't make #000 a theme color: a borrowed element that paints #000 is still off-token."""
+        site = self._site_with_css(":root{--mask:#000}.hero img{mask-image:linear-gradient(var(--mask),transparent)}")
+        src = self.tmp / "src"
+        shutil.copytree(TRAPS / "skills-clean/src", src)
+        (src / "src/components/Card.astro").write_text('<div class="card" data-ref="21st:1"></div><style>.card{color:#000}</style>')
+        doc = json.loads((src / "design-proof.json").read_text())
+        doc["items"].append({"id": "card", "vendor": "21st", "files": [{"path": "src/components/Card.astro"}],
+                             "pages": ["/"], "markers": ['data-ref="21st:1"']})
+        (src / "design-proof.json").write_text(json.dumps(doc))
+        fs = self.tok(self.run_("skills-clean", site=site, src=src))
+        self.assertTrue(fs and "#000" in fs[0]["why"], fs)
+
+    def _element(self, css):
+        src = self.tmp / "src"
+        shutil.copytree(TRAPS / "skills-clean/src", src)
+        (src / "src/components/Shade.astro").write_text(f'<div class="shade" data-ref="21st:2"></div><style>{css}</style>')
+        doc = json.loads((src / "design-proof.json").read_text())
+        doc["items"].append({"id": "shade", "vendor": "21st", "files": [{"path": "src/components/Shade.astro"}],
+                             "pages": ["/"], "markers": ['data-ref="21st:2"']})
+        (src / "design-proof.json").write_text(json.dumps(doc))
+        return self.tok(self.run_("skills-clean", src=src))
+
+    def test_palette_color_at_any_alpha_is_on_palette(self):
+        """privacitas.com, 16 Dec: rgba(15,26,46,.08) is --navy-2 (#0F1A2E) with transparency, so it's a palette color."""
+        # --ink is #14161a = 20,22,26 and --paper is #fbfaf7 = 251,250,247 in the skills-clean trap
+        fs = self._element(".shade{background:linear-gradient(rgba(20,22,26,.55),rgba(20, 22, 26, 0));"
+                           "box-shadow:0 1px 2px rgb(20 22 26 / 8%);border-color:#14161a80;color:rgba(251,250,247,.9)}")
+        self.assertEqual(fs, [])
+
+    def test_other_rgba_still_fails(self):
+        fs = self._element(".shade{box-shadow:0 1px 2px rgba(0,0,0,.04),0 8px 16px rgba(20,22,26,.1);color:rgba(10,16,30,.5)}")
+        self.assertEqual(len(fs), 1, fs)
+        self.assertIn("rgba(0,0,0,.04)", fs[0]["why"])
+        self.assertIn("rgba(10,16,30,.5)", fs[0]["why"])
+        self.assertNotIn("rgba(20,22,26,.1)", fs[0]["why"])
+
+    def test_mask_colors_are_not_theme_colors(self):
+        """privacitas.com, 16 Dec: a canvas fade mask (black to transparent stops) and CSS mask-image aren't off-token."""
+        src = self.tmp / "src"
+        shutil.copytree(TRAPS / "skills-clean/src", src)
+        (src / "src/components/Waves.astro").write_text(
+            '<canvas class="waves" data-ref="21st:39083"></canvas><style>.waves{-webkit-mask-image:linear-gradient(90deg,#000 80%,transparent);'
+            'mask-image:linear-gradient(#000,rgba(0,0,0,0))}</style><script>const g = ctx.createLinearGradient(0, 0, w, 0);'
+            "g.addColorStop(0, 'rgba(0,0,0,0)'); g.addColorStop(Math.min(.49, fadeW / w), '#000'); g.addColorStop(1, 'rgba(0, 0, 0, 0)');"
+            "const h = ctx.createLinearGradient(0, 0, w, 0); h.addColorStop(0, '#ff00aa');</script>")
+        doc = json.loads((src / "design-proof.json").read_text())
+        doc["items"].append({"id": "waves", "vendor": "21st", "files": [{"path": "src/components/Waves.astro"}],
+                             "pages": ["/"], "markers": ['data-ref="21st:39083"']})
+        (src / "design-proof.json").write_text(json.dumps(doc))
+        site = self.tmp / "site"
+        shutil.copytree(TRAPS / "skills-clean/site", site)
+        fs = self.tok(self.run_("skills-clean", site=site, src=src))
+        self.assertEqual(len(fs), 1, fs)
+        self.assertIn("#ff00aa", fs[0]["why"])          # a real color stop still fails
+        for v in ("#000", "rgba(0,0,0,0)", "rgba(0, 0, 0, 0)"):
+            self.assertNotIn(v, fs[0]["why"])
+
     def test_runs_without_skills_listed(self):
         self.write_rb([])
         self.assertTrue(self.tok(self.run_("skills-bad")))

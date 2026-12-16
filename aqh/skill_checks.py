@@ -33,6 +33,9 @@ def check(skill: str, cid: str, section: str):
 
 # ---------------------------------------------------------------- CSS
 
+MASK_PROP = re.compile(r"(?:-webkit-)?mask(?:-[\w-]+)?", re.I)
+
+
 @dataclass
 class Rule:
     ctx: list            # enclosing @media/@supports/... heads
@@ -106,6 +109,7 @@ class Ctx:
     skills: tuple = ()
     rules: list = field(default_factory=list)
     root_vars: dict = field(default_factory=dict)
+    mask_vars: set = field(default_factory=set)
 
     @classmethod
     def build(cls, pages, site_dir, src, proof, page_kind):
@@ -133,10 +137,14 @@ class Ctx:
             if more:
                 r.origin = f"{r.origin} (+{more} more)"
             c.rules.append(r)
+        mask_use, other_use = set(), set()
         for r in c.rules:
             for p, v in r.decls:
                 if p.startswith("--"):
                     c.root_vars.setdefault(p, v)
+                for name in re.findall(r"var\(\s*(--[\w-]+)", v):
+                    (mask_use if MASK_PROP.fullmatch(p) else other_use).add(name)
+        c.mask_vars = mask_use - other_use     # used only inside mask properties: alpha, not a theme color
         return c
 
     def resolve(self, v: str, depth=0) -> str:
@@ -184,6 +192,42 @@ def label_of(n) -> str:
 def first_family(ctx: Ctx, v: str) -> str:
     v = ctx.resolve(v)
     return v.split(",")[0].strip().strip("\"'").lower()
+
+
+FONT_SIZE_TOKEN = re.compile(r"(?:[\d.]+(?:px|rem|em|%|pt|pc|vw|vh|vmin|vmax|ch|ex|lh|rlh|cqw|cqi|q|mm|cm|in)|0"
+                             r"|(?:xx?-|x{3}-)?(?:small|large)|medium|smaller|larger"
+                             r"|(?:clamp|calc|min|max)\(.*\))(?:/\S+)?", re.I)
+
+
+def font_shorthand_family(v: str) -> str:
+    """Family part of a `font:` shorthand ("500 13px/1.4 'Public Sans', sans-serif" -> "'Public Sans', sans-serif").
+
+    Style, variant, weight and stretch come before the size; the family is everything after the size token.
+    Returns "" for keyword values (inherit, caption, ...) that carry no size.
+    """
+    toks, cur, depth, quote = [], "", 0, ""
+    for ch in v.strip():
+        if quote:
+            cur += ch
+            quote = "" if ch == quote else quote
+        elif ch in "\"'":
+            cur, quote = cur + ch, ch
+        elif ch == "(":
+            cur, depth = cur + ch, depth + 1
+        elif ch == ")":
+            cur, depth = cur + ch, max(0, depth - 1)
+        elif ch.isspace() and depth == 0:
+            if cur:
+                toks.append(cur)
+            cur = ""
+        else:
+            cur += ch
+    if cur:
+        toks.append(cur)
+    for i, t in enumerate(toks[:-1]):
+        if FONT_SIZE_TOKEN.fullmatch(t):
+            return " ".join(toks[i + 1:])
+    return ""
 
 
 def fam_list(ctx: Ctx, v: str) -> list[str]:
@@ -240,7 +284,7 @@ def _hover_ok(r: Rule) -> bool:
 
 @check("21st-dev-components", "no_demo_content", "§3 Port it properly")
 def _(ctx):
-    yield from _phrase(ctx, r"\blorem ipsum\b|\bdolor sit amet\b|\bJohn Doe\b|\bJane Doe\b|\bAcme( Inc| Corp)?\b|\bYour (Company|Brand|Logo)\b|\bplaceholder\b",
+    yield from _phrase(ctx, r"\blorem ipsum\b|\bdolor sit amet\b|\bJohn Doe\b|\bJane Doe\b|\bAcme( Inc| Corp)?\b|(?-i:\bYour (?:Company|Brand|Logo)\b)|\bplaceholder\b",
                        "demo or placeholder content left in")
     for pg in ctx.pages.values():
         for n in pg.find("img"):
@@ -347,10 +391,9 @@ def _(ctx):
         if r.sel == "@font-face":
             continue
         if p == "font":
-            m = re.search(r"\d(?:px|rem|em|%)?(?:/[\d.]+\w*)?\s+(.+)$", ctx.resolve(v))
-            if not m:
+            v = font_shorthand_family(ctx.resolve(v))
+            if not v:
                 continue
-            v = m.group(1)
         f = first_family(ctx, v)
         if f and f not in GENERIC_FONTS and not f.startswith("var("):
             fams.setdefault(f, r.origin)
@@ -602,6 +645,8 @@ def _(ctx):
 @check("design-taste-frontend", "no_pure_black", "§4.2 Color Calibration")
 def _(ctx):
     for r, p, v in ctx.decls(r"color|background(-color)?|--[\w-]+|fill|stroke|border(-\w+)?"):
+        if p in ctx.mask_vars:      # a variable used only in mask-image sets alpha, not a visible color
+            continue
         if re.search(r"#000000\b|#000\b|rgb\(\s*0\s*,\s*0\s*,\s*0\s*\)", v, re.I):
             yield "(site)", 1, f"{r.sel[:50]}: {p}: {v[:40]} in {r.origin}", "pure black #000"
 
@@ -609,6 +654,8 @@ def _(ctx):
 @check("design-taste-frontend", "banned_default_serif", "§4.1 Typography")
 def _(ctx):
     for r, p, v in ctx.decls(r"font-family|font"):
+        if p == "font":
+            v = font_shorthand_family(ctx.resolve(v))
         for f in fam_list(ctx, v):
             if re.fullmatch(r"fraunces( variable)?|instrument[ _]serif", f):
                 yield "(site)", 1, f"{r.sel[:50]}: {f} in {r.origin}", "Fraunces or Instrument Serif, banned as default fonts"
@@ -674,10 +721,38 @@ def _norm_color(c: str) -> str:
     return "#" + "".join(x * 2 for x in m.groups()) if m else c
 
 
+def _rgb(c: str):
+    """The (r, g, b) of a hex or rgb()/rgba() color literal, ignoring alpha; None for anything else."""
+    c = c.strip().lower()
+    m = re.fullmatch(r"#([0-9a-f]{3,4}|[0-9a-f]{6}|[0-9a-f]{8})", c)
+    if m:
+        h = m.group(1)
+        h = "".join(x * 2 for x in h) if len(h) in (3, 4) else h
+        return tuple(int(h[i:i + 2], 16) for i in (0, 2, 4))
+    m = re.fullmatch(r"rgba?\(\s*([\d.]+)(%?)[\s,]+([\d.]+)(%?)[\s,]+([\d.]+)(%?)\s*(?:[,/]\s*[\d.]+%?\s*)?\)", c)
+    if m:
+        vals = []
+        for v, pct in zip(m.group(1, 3, 5), m.group(2, 4, 6)):
+            x = float(v) * 2.55 if pct else float(v)
+            vals.append(int(round(x)))
+        return tuple(vals)
+    return None
+
+
+def on_palette(c: str, colors: set) -> bool:
+    """A color is on the palette when it is a token value, or a token color at any alpha (rgba of a palette color)."""
+    if _norm_color(c) in colors:
+        return True
+    rgb = _rgb(c)
+    return rgb is not None and rgb in {_rgb(t) for t in colors}
+
+
 def site_tokens(ctx: Ctx) -> tuple[set, set]:
     """Colors and font families the site defines as its own theme: values of custom properties (--x) and @font-face families."""
     colors, fonts = set(), set()
     for name, v in ctx.root_vars.items():
+        if name in ctx.mask_vars:   # mask-only variables are not palette colors
+            continue
         rv = ctx.resolve(v)
         colors |= {_norm_color(c) for c in COLOR_LIT.findall(rv)}
         if re.search(r"font|family|sans|serif|mono|display|heading|body", name):
@@ -722,7 +797,8 @@ def element_token_findings(ctx: Ctx):
         for fname, t in texts:
             t_ = re.sub(r"var\(\s*--[\w-]+\s*(?:,[^)]*)?\)", "", t)          # var(--x, fallback) is a token use
             t_ = re.sub(r"--[\w-]+\s*:[^;]*;", "", t_)                       # defining a token is fine
-            off_c = sorted({c for c in COLOR_LIT.findall(t_) if _norm_color(c) not in colors})
+            t_ = _strip_masks(t_)                                            # mask colors are alpha only
+            off_c = sorted({c for c in COLOR_LIT.findall(t_) if not on_palette(c, colors)})
             off_tw = sorted({m.group(0) for m in TW_COLOR.finditer(t_)})
             off_f = set()
             for m in FONT_DECL.finditer(t_):
@@ -737,6 +813,18 @@ def element_token_findings(ctx: Ctx):
         for fname, vals in bad:
             for path in where:
                 yield path, 1, iid, f"{iid}: off-token values in {fname}: {', '.join(vals[:8])}{' …' if len(vals) > 8 else ''}"
+
+
+# Masks only use a color for its alpha: CSS mask properties, and canvas gradient stops in pure black, white or
+# transparent (the usual fade-out mask). Their colors are not theme colors, so they are blanked before the token check.
+MASK_DECL = re.compile(r"(?<![\w-])(?:-webkit-)?mask(?:-[\w-]+)?\s*:[^;}{]*", re.I)
+_ALPHA_ONLY = (r"(?:#(?:000|fff)(?:[0-9a-f]|[0-9a-f]{2})?(?:000|fff)?|black|white|transparent"
+               r"|rgba?\(\s*(?:0\s*,\s*0\s*,\s*0|255\s*,\s*255\s*,\s*255)\s*(?:,\s*[\d.]+%?\s*)?\))")
+MASK_STOP = re.compile(r"addColorStop\(\s*[^,()]+(?:\([^()]*\)[^,()]*)*,\s*(['\"`])\s*" + _ALPHA_ONLY + r"\s*\1\s*\)", re.I)
+
+
+def _strip_masks(t: str) -> str:
+    return MASK_STOP.sub("", MASK_DECL.sub("", t))
 
 
 def _node_markup(node) -> str:

@@ -271,7 +271,8 @@ def check_page(pg: Page, rb: dict, pages: dict[str, Page], base_url: str) -> lis
                 m = rx.search(own)
                 if m:
                     add("placeholder", n, own, f"{name}: \"{m.group(0)}\"")
-        for rx in [FAKE_CLIENT] + [re.compile(x) for x in rb.get("fake_names", [])]:
+        # An element inside a template_classes wrapper is a marked sample (e.g. a specimen document), not a client.
+        for rx in ([] if _in_template(n, rb) else [FAKE_CLIENT]) + [re.compile(x) for x in rb.get("fake_names", [])]:
             m = rx.search(own)
             if m:
                 add("fake_client", n, own, f"made-up business shown as real: \"{m.group(0)}\"")
@@ -301,7 +302,9 @@ def check_page(pg: Page, rb: dict, pages: dict[str, Page], base_url: str) -> lis
     for name, rx in SECRET:
         if rx.search(pg.html):
             F.append(Finding("secret", "FAIL", pg.path, 1, "", f"{name}-shaped value in the page"))
-    m = re.search(r"(/home/[a-z]|/mnt/|C:\\\\Users\\\\|/Users/[A-Za-z])", pg.html)
+    # Web addresses are blanked first: a real URL can contain /home/ or /Users/ in its path (e.g. garanteprivacy.it/home/docweb/...).
+    no_urls = re.sub(r"(?:https?:)?//[^\s\"'<>()]+", lambda u: " " * len(u.group(0)), pg.html)
+    m = re.search(r"(/home/[a-z]|/mnt/|C:\\\\Users\\\\|/Users/[A-Za-z])", no_urls)
     if m:
         F.append(Finding("private_path", "FAIL", pg.path, pg.html[: m.start()].count("\n") + 1, pg.html[m.start(): m.start() + 60], "local file path in the page"))
     # 5: meta and schema
