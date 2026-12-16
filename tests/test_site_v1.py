@@ -137,6 +137,32 @@ class RubricVoting(unittest.TestCase):
             fs, _ = S.run_judges([pg], self.RUBRIC, S.load_rulebook(RB), 3)
         self.assertEqual(fs, [])
 
+    def _noindex_page(self):
+        tmp = Path(tempfile.mkdtemp())
+        self.addCleanup(shutil.rmtree, tmp)
+        shutil.copytree(CLEAN, tmp / "site")
+        p = tmp / "site/pricing/index.html"
+        p.write_text(p.read_text().replace("<head>", '<head><meta name="robots" content="noindex">', 1))
+        return S.Page.load(p, tmp / "site")
+
+    def test_no_page_judged_is_error(self):
+        """privacitas.com, 16 Dec: every preview page is noindex, so 3 judges read nothing and the gate could PASS."""
+        pg = self._noindex_page()
+        self.assertTrue(pg.noindex())
+        with mock.patch("aqh.adapters.llm_api.chat", self._fake([])), mock.patch.object(S, "judge_presets", return_value=["a", "b", "c"]):
+            fs, log = S.run_judges([pg], self.RUBRIC, S.load_rulebook(RB), 3)
+        self.assertEqual([(f.check, f.status, f.page) for f in fs], [("judge_ran", "ERROR", "(site)")])
+        self.assertIn("judge_noindex", fs[0].why)
+
+    def test_judge_noindex_judges_preview_pages(self):
+        pg = self._noindex_page()
+        ans = [{"items": [{"id": "PB-01", "pass": True}]}] * 3
+        rb = dict(S.load_rulebook(RB), judge_noindex=True)
+        with mock.patch("aqh.adapters.llm_api.chat", self._fake(ans)), mock.patch.object(S, "judge_presets", return_value=["a", "b", "c"]):
+            fs, log = S.run_judges([pg], self.RUBRIC, rb, 3)
+        self.assertEqual(fs, [])
+        self.assertEqual(list(log["pages"]), [pg.path])
+
     def test_gate_without_required_judges_is_error_not_pass(self):
         tmp = Path(tempfile.mkdtemp())
         try:
