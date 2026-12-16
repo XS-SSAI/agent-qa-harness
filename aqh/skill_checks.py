@@ -33,6 +33,9 @@ def check(skill: str, cid: str, section: str):
 
 # ---------------------------------------------------------------- CSS
 
+MASK_PROP = re.compile(r"(?:-webkit-)?mask(?:-[\w-]+)?", re.I)
+
+
 @dataclass
 class Rule:
     ctx: list            # enclosing @media/@supports/... heads
@@ -106,6 +109,7 @@ class Ctx:
     skills: tuple = ()
     rules: list = field(default_factory=list)
     root_vars: dict = field(default_factory=dict)
+    mask_vars: set = field(default_factory=set)
 
     @classmethod
     def build(cls, pages, site_dir, src, proof, page_kind):
@@ -133,10 +137,14 @@ class Ctx:
             if more:
                 r.origin = f"{r.origin} (+{more} more)"
             c.rules.append(r)
+        mask_use, other_use = set(), set()
         for r in c.rules:
             for p, v in r.decls:
                 if p.startswith("--"):
                     c.root_vars.setdefault(p, v)
+                for name in re.findall(r"var\(\s*(--[\w-]+)", v):
+                    (mask_use if MASK_PROP.fullmatch(p) else other_use).add(name)
+        c.mask_vars = mask_use - other_use     # used only inside mask properties: alpha, not a theme color
         return c
 
     def resolve(self, v: str, depth=0) -> str:
@@ -637,6 +645,8 @@ def _(ctx):
 @check("design-taste-frontend", "no_pure_black", "§4.2 Color Calibration")
 def _(ctx):
     for r, p, v in ctx.decls(r"color|background(-color)?|--[\w-]+|fill|stroke|border(-\w+)?"):
+        if p in ctx.mask_vars:      # a variable used only in mask-image sets alpha, not a visible color
+            continue
         if re.search(r"#000000\b|#000\b|rgb\(\s*0\s*,\s*0\s*,\s*0\s*\)", v, re.I):
             yield "(site)", 1, f"{r.sel[:50]}: {p}: {v[:40]} in {r.origin}", "pure black #000"
 
@@ -715,6 +725,8 @@ def site_tokens(ctx: Ctx) -> tuple[set, set]:
     """Colors and font families the site defines as its own theme: values of custom properties (--x) and @font-face families."""
     colors, fonts = set(), set()
     for name, v in ctx.root_vars.items():
+        if name in ctx.mask_vars:   # mask-only variables are not palette colors
+            continue
         rv = ctx.resolve(v)
         colors |= {_norm_color(c) for c in COLOR_LIT.findall(rv)}
         if re.search(r"font|family|sans|serif|mono|display|heading|body", name):

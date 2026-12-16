@@ -9,7 +9,9 @@ counted as a local file path; "your company" in normal copy counted as demo cont
 real client. New `rulebooks/site-privacitas.toml`: design proof on, plus the site's own rules (no prices, Spain not a
 market, no partner names, claims it can't back) as `[[contradiction]]` lines. Tests: tests/test_false_positives.py. Mask colors (16 Dec): the element token check now
 skips `mask`/`mask-image` declarations and canvas `addColorStop` stops that are only black, white or transparent, since
-those set transparency, not a visible color. A black, white or transparent stop inside a visible gradient is skipped too.
+those set transparency, not a visible color. A black, white or transparent stop inside a visible gradient is skipped too. A custom property used only inside mask
+properties (like `--mask:#000` in `mask-image`) no longer counts as pure black (`no_pure_black`) and is not taken as a
+palette color either, so a borrowed element that paints that color directly still fails.
 
 A check for built website pages before they go live. `aqh site check --dir dist` reads every built HTML page.
 

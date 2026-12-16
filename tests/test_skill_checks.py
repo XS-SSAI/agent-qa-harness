@@ -171,6 +171,39 @@ class ElementTokens(_Base, unittest.TestCase):
         self.assertIn("comic sans ms", fs[0]["why"])
         self.assertNotIn("#1f6f5c", fs[0]["why"])   # the site's own --accent value
 
+    def _site_with_css(self, extra_css):
+        site = self.tmp / "site"
+        shutil.copytree(TRAPS / "skills-clean/site", site)
+        css = site / "_astro/site.css"
+        css.write_text(css.read_text() + extra_css)
+        return site
+
+    def test_mask_only_variable_is_not_pure_black(self):
+        """privacitas.com, 16 Dec: --mask:#000 used only in mask-image isn't pure black and isn't a palette color."""
+        site = self._site_with_css(":root{--mask:#000}.hero img{mask-image:linear-gradient(var(--mask),transparent);"
+                                   "-webkit-mask-image:linear-gradient(var(--mask) 60%,transparent)}")
+        r = self.run_("skills-clean", site=site)
+        self.assertNotIn("skill:design-taste-frontend:no_pure_black", self.fails(r))
+
+    def test_variable_used_outside_masks_is_still_pure_black(self):
+        site = self._site_with_css(":root{--mask:#000}.hero img{mask-image:linear-gradient(var(--mask),transparent)}"
+                                   ".note{color:var(--mask)}")
+        r = self.run_("skills-clean", site=site)
+        self.assertIn("skill:design-taste-frontend:no_pure_black", self.fails(r))
+
+    def test_mask_only_variable_is_not_a_palette_color(self):
+        """--mask:#000 doesn't make #000 a theme color: a borrowed element that paints #000 is still off-token."""
+        site = self._site_with_css(":root{--mask:#000}.hero img{mask-image:linear-gradient(var(--mask),transparent)}")
+        src = self.tmp / "src"
+        shutil.copytree(TRAPS / "skills-clean/src", src)
+        (src / "src/components/Card.astro").write_text('<div class="card" data-ref="21st:1"></div><style>.card{color:#000}</style>')
+        doc = json.loads((src / "design-proof.json").read_text())
+        doc["items"].append({"id": "card", "vendor": "21st", "files": [{"path": "src/components/Card.astro"}],
+                             "pages": ["/"], "markers": ['data-ref="21st:1"']})
+        (src / "design-proof.json").write_text(json.dumps(doc))
+        fs = self.tok(self.run_("skills-clean", site=site, src=src))
+        self.assertTrue(fs and "#000" in fs[0]["why"], fs)
+
     def test_mask_colors_are_not_theme_colors(self):
         """privacitas.com, 16 Dec: a canvas fade mask (black to transparent stops) and CSS mask-image aren't off-token."""
         src = self.tmp / "src"
