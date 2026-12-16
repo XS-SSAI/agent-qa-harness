@@ -61,6 +61,25 @@ The report has a **Skills** table: called, code checks failed, judge items faile
 checks written is an ERROR. To waive one check for a site, add `[skill_checks] waive = ["skill:<skill>:<check>"]`
 with the reason in a comment. Enabled today for `site-revenueagent.toml` only.
 
+### Owner decisions on rubric items (`[[rubric_adjust]]`)
+
+When the owner decides a rubric item does not fit their site (for example "no prices anywhere"), the site rulebook records it:
+
+```toml
+[[rubric_adjust]]
+id = "CITED-C2"
+not_applicable = true          # judges are not asked about it
+# paths = ["^/guides/cost/"]   # optional: only on these pages
+why = "Owner: no prices on the site, book a call instead (16 Dec 2026)"
+
+[[rubric_adjust]]
+id = "GAP-06"
+rule = "A comparison page includes pros and cons, who each option suits ..."  # reworded item
+why = "Owner: no prices, so no pricing table (16 Dec 2026)"
+```
+
+Every entry needs `why` with the owner's decision and its date. Each applied entry shows in the report as a NOTE; an entry without `why` is an ERROR and is not applied.
+
 ## 2. Judges (on the owner's PC, where the judge keys are)
 
 Cloud sessions have no judge keys and can't reach OpenRouter, so this step runs in a Claude Code session on the
