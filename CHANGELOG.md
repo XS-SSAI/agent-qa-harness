@@ -7,7 +7,9 @@ the family, so 2 fonts counted as 52; a web address with `/home/` in its path (g
 counted as a local file path; "your company" in normal copy counted as demo content (now only the title-cased label
 "Your Company"); a made-up business inside a `template_classes` element (a marked specimen document) counted as a
 real client. New `rulebooks/site-privacitas.toml`: design proof on, plus the site's own rules (no prices, Spain not a
-market, no partner names, claims it can't back) as `[[contradiction]]` lines. Tests: tests/test_false_positives.py.
+market, no partner names, claims it can't back) as `[[contradiction]]` lines. Tests: tests/test_false_positives.py. Mask colors (16 Dec): the element token check now
+skips `mask`/`mask-image` declarations and canvas `addColorStop` stops that are only black, white or transparent, since
+those set transparency, not a visible color. A black, white or transparent stop inside a visible gradient is skipped too.
 
 A check for built website pages before they go live. `aqh site check --dir dist` reads every built HTML page.
 

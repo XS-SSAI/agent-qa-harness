@@ -759,6 +759,7 @@ def element_token_findings(ctx: Ctx):
         for fname, t in texts:
             t_ = re.sub(r"var\(\s*--[\w-]+\s*(?:,[^)]*)?\)", "", t)          # var(--x, fallback) is a token use
             t_ = re.sub(r"--[\w-]+\s*:[^;]*;", "", t_)                       # defining a token is fine
+            t_ = _strip_masks(t_)                                            # mask colors are alpha only
             off_c = sorted({c for c in COLOR_LIT.findall(t_) if _norm_color(c) not in colors})
             off_tw = sorted({m.group(0) for m in TW_COLOR.finditer(t_)})
             off_f = set()
@@ -774,6 +775,18 @@ def element_token_findings(ctx: Ctx):
         for fname, vals in bad:
             for path in where:
                 yield path, 1, iid, f"{iid}: off-token values in {fname}: {', '.join(vals[:8])}{' …' if len(vals) > 8 else ''}"
+
+
+# Masks only use a color for its alpha: CSS mask properties, and canvas gradient stops in pure black, white or
+# transparent (the usual fade-out mask). Their colors are not theme colors, so they are blanked before the token check.
+MASK_DECL = re.compile(r"(?<![\w-])(?:-webkit-)?mask(?:-[\w-]+)?\s*:[^;}{]*", re.I)
+_ALPHA_ONLY = (r"(?:#(?:000|fff)(?:[0-9a-f]|[0-9a-f]{2})?(?:000|fff)?|black|white|transparent"
+               r"|rgba?\(\s*(?:0\s*,\s*0\s*,\s*0|255\s*,\s*255\s*,\s*255)\s*(?:,\s*[\d.]+%?\s*)?\))")
+MASK_STOP = re.compile(r"addColorStop\(\s*[^,()]+(?:\([^()]*\)[^,()]*)*,\s*(['\"`])\s*" + _ALPHA_ONLY + r"\s*\1\s*\)", re.I)
+
+
+def _strip_masks(t: str) -> str:
+    return MASK_STOP.sub("", MASK_DECL.sub("", t))
 
 
 def _node_markup(node) -> str:

@@ -171,6 +171,27 @@ class ElementTokens(_Base, unittest.TestCase):
         self.assertIn("comic sans ms", fs[0]["why"])
         self.assertNotIn("#1f6f5c", fs[0]["why"])   # the site's own --accent value
 
+    def test_mask_colors_are_not_theme_colors(self):
+        """privacitas.com, 16 Dec: a canvas fade mask (black to transparent stops) and CSS mask-image aren't off-token."""
+        src = self.tmp / "src"
+        shutil.copytree(TRAPS / "skills-clean/src", src)
+        (src / "src/components/Waves.astro").write_text(
+            '<canvas class="waves" data-ref="21st:39083"></canvas><style>.waves{-webkit-mask-image:linear-gradient(90deg,#000 80%,transparent);'
+            'mask-image:linear-gradient(#000,rgba(0,0,0,0))}</style><script>const g = ctx.createLinearGradient(0, 0, w, 0);'
+            "g.addColorStop(0, 'rgba(0,0,0,0)'); g.addColorStop(Math.min(.49, fadeW / w), '#000'); g.addColorStop(1, 'rgba(0, 0, 0, 0)');"
+            "const h = ctx.createLinearGradient(0, 0, w, 0); h.addColorStop(0, '#ff00aa');</script>")
+        doc = json.loads((src / "design-proof.json").read_text())
+        doc["items"].append({"id": "waves", "vendor": "21st", "files": [{"path": "src/components/Waves.astro"}],
+                             "pages": ["/"], "markers": ['data-ref="21st:39083"']})
+        (src / "design-proof.json").write_text(json.dumps(doc))
+        site = self.tmp / "site"
+        shutil.copytree(TRAPS / "skills-clean/site", site)
+        fs = self.tok(self.run_("skills-clean", site=site, src=src))
+        self.assertEqual(len(fs), 1, fs)
+        self.assertIn("#ff00aa", fs[0]["why"])          # a real color stop still fails
+        for v in ("#000", "rgba(0,0,0,0)", "rgba(0, 0, 0, 0)"):
+            self.assertNotIn(v, fs[0]["why"])
+
     def test_runs_without_skills_listed(self):
         self.write_rb([])
         self.assertTrue(self.tok(self.run_("skills-bad")))
