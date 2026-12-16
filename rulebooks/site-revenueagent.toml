@@ -30,3 +30,11 @@ require_skill_events = true
 required_skills = ["premium-site-design-standard", "anti-slop-frontend-design", "frontend-design", "21st-dev-components",
                    "ui-ux-pro-max", "impeccable", "design-taste-frontend", "landing-page-conversion-simplification",
                    "ux-readability-and-page-length"]
+
+# Page speed: home + these money pages. Paths that are not in the build fail the gate, so keep this list current.
+# Empty = home + up to 4 money-kind pages picked from the build.
+money_pages = []
+
+[speed]
+# revenueagent.co sells on the home page; hold it to a stricter mobile score than the default 80.
+min_performance = 85

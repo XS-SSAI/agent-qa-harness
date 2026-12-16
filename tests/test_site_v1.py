@@ -184,5 +184,202 @@ class RubricVoting(unittest.TestCase):
             self.assertNotEqual(family(PRESETS[p]["model"]), "anthropic")
 
 
+class SiteWideTechSEO(unittest.TestCase):
+    """Sitemap, robots.txt and page speed: once per build, findings on "(site)", a FAIL fails the run."""
+
+    def setUp(self):
+        self.tmp = Path(tempfile.mkdtemp())
+        self.site = self.tmp / "dist"
+        shutil.copytree(CLEAN, self.site)
+
+    def tearDown(self):
+        shutil.rmtree(self.tmp)
+
+    def gate(self, extra=""):
+        rb = self.tmp / "rb.toml"
+        rb.write_text(f'extends = "{RB.as_posix()}"\n{extra}')
+        return S.run_site(str(self.site), BASE, str(rb), builder_session="b", checker_session="c")
+
+    def site_fails(self, r, check):
+        return [f["why"] for f in r["findings"] if f["check"] == check and f["status"] == "FAIL" and f["page"] == "(site)"]
+
+    def write(self, name, text):
+        (self.site / name).write_text(text)
+
+    # ---- sitemap
+    def test_clean_build_passes_all_three(self):
+        r = self.gate()
+        self.assertEqual(r["verdict"], "PASS")
+        self.assertEqual(set(r["site_files"]), {"robots.txt", "sitemap-index.xml", "sitemap-0.xml"})
+
+    def test_missing_sitemap_and_robots_fail_the_run(self):
+        (self.site / "sitemap-index.xml").unlink()
+        (self.site / "sitemap-0.xml").unlink()
+        (self.site / "robots.txt").unlink()
+        r = self.gate()
+        self.assertEqual(r["verdict"], "FAIL")
+        self.assertTrue(self.site_fails(r, "sitemap"))
+        self.assertIn("no robots.txt in the build", self.site_fails(r, "robots"))
+
+    def test_sitemap_faults(self):
+        self.write("sitemap-0.xml", """<?xml version="1.0"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+          <url><loc>https://example.test/</loc></url>
+          <url><loc>https://example.test/pricing</loc></url>
+          <url><loc>/guides/</loc></url>
+          <url><loc>https://other.test/guides/</loc></url>
+          <url><loc>https://example.test/gone/</loc></url>
+        </urlset>""")
+        (self.site / "hidden").mkdir()
+        (self.site / "hidden/index.html").write_text('<html lang="en"><head><title>Hidden page for staff only</title>'
+                                                      '<meta name="robots" content="noindex"></head><body><h1>x</h1></body></html>')
+        self.write("sitemap.xml", "")  # ignored: the index is found first
+        txt = " | ".join(self.site_fails(self.gate(), "sitemap"))
+        self.assertIn("/pricing is not the page's canonical URL", txt)
+        self.assertIn("'/guides/' is not an absolute URL", txt)
+        self.assertIn("https://other.test/guides/ is not on https://example.test", txt)
+        self.assertIn("/gone/ is not in the build", txt)
+        self.assertIn("indexable page /guides/ is not in the sitemap", txt)
+        self.assertNotIn("/hidden/", txt)  # noindex pages are not owed a sitemap entry
+
+    def test_noindex_url_in_sitemap_fails(self):
+        (self.site / "hidden").mkdir()
+        (self.site / "hidden/index.html").write_text('<html lang="en"><head><meta name="robots" content="noindex"></head><body></body></html>')
+        sm = (self.site / "sitemap-0.xml").read_text().replace("</urlset>", "<url><loc>https://example.test/hidden/</loc></url></urlset>")
+        self.write("sitemap-0.xml", sm)
+        self.assertTrue(any("is noindex but listed" in w for w in self.site_fails(self.gate(), "sitemap")))
+
+    def test_broken_xml_and_missing_child_sitemap(self):
+        self.write("sitemap-0.xml", "<urlset><url><loc>https://example.test/</loc></url>")
+        self.assertTrue(any("does not parse as XML" in w for w in self.site_fails(self.gate(), "sitemap")))
+        (self.site / "sitemap-0.xml").unlink()
+        self.assertTrue(any("sitemap-0.xml is not in the build" in w for w in self.site_fails(self.gate(), "sitemap")))
+
+    # ---- robots.txt
+    def robots(self, body, extra=""):
+        self.write("robots.txt", body + "\nSitemap: https://example.test/sitemap-index.xml\n")
+        return " | ".join(self.site_fails(self.gate(extra), "robots"))
+
+    def test_robots_blocking_the_whole_site_fails(self):
+        self.assertIn("blocks the whole site for every crawler", self.robots("User-agent: *\nDisallow: /"))
+
+    def test_ai_crawlers_must_not_be_blocked(self):
+        txt = self.robots("User-agent: *\nAllow: /\n\nUser-agent: GPTBot\nUser-agent: Google-Extended\nDisallow: /\n\n"
+                          "User-agent: ClaudeBot\nDisallow: /pricing/\n\nUser-agent: PerplexityBot\nDisallow:")
+        self.assertIn("whole site for GPTBot (an AI crawler the CITED method needs)", txt)
+        self.assertIn("whole site for Google-Extended", txt)
+        self.assertIn("for ClaudeBot, including money page(s) /pricing/", txt)
+        self.assertNotIn("PerplexityBot", txt)  # empty Disallow allows everything
+
+    def test_robots_matching_rules(self):
+        from aqh.site_tech import parse_robots, robots_allows
+        g, sm, _ = parse_robots("User-agent: *\nDisallow: /private/\nAllow: /private/ok$\nDisallow: /*.pdf$\n\n"
+                                "User-agent: Googlebot\nDisallow: /tmp/\nSitemap: https://x.test/s.xml")
+        self.assertFalse(robots_allows(g, "Bingbot", "/private/a"))
+        self.assertTrue(robots_allows(g, "Bingbot", "/private/ok"))      # longer Allow wins
+        self.assertFalse(robots_allows(g, "Bingbot", "/files/a.pdf"))
+        self.assertTrue(robots_allows(g, "Googlebot", "/private/a"))     # its own group replaces *
+        self.assertFalse(robots_allows(g, "Googlebot", "/tmp/x"))
+        self.assertEqual(sm, ["https://x.test/s.xml"])
+
+    def test_page_blocked_for_search_and_missing_sitemap_line(self):
+        self.write("robots.txt", "User-agent: *\nDisallow: /guides/\n")
+        txt = " | ".join(self.site_fails(self.gate(), "robots"))
+        self.assertIn("blocks 1 indexable page(s) for every crawler", txt)
+        self.assertIn("no Sitemap: line", txt)
+
+    def test_ai_crawler_list_is_set_per_site(self):
+        body = "User-agent: *\nAllow: /\nUser-agent: CCBot\nDisallow: /"
+        self.assertEqual(self.robots(body), "")
+        self.assertIn("CCBot", self.robots(body, '[robots]\nai_crawlers = ["CCBot"]\n'))
+
+    # ---- page speed: offline weight
+    def test_heavy_js_and_render_blocking_script_fail(self):
+        (self.site / "app.js").write_text("x" * 400 * 1024)
+        home = self.site / "index.html"
+        home.write_text(home.read_text().replace("</head>", '<script src="/app.js"></script></head>', 1))
+        txt = " | ".join(self.site_fails(self.gate(), "page_speed"))
+        self.assertIn("/: JavaScript is 400 KB (limit 350 KB)", txt)
+        self.assertIn("1 render-blocking script(s)", txt)
+        self.assertEqual(self.site_fails(self.gate('[speed]\nmax_js_kb = 500\nmax_render_blocking_scripts = 1\n'), "page_speed"), [])
+
+    def test_money_pages_come_from_the_rulebook(self):
+        from aqh.site_tech import speed_pages
+        r = self.gate('money_pages = ["/pricing/", "/book/"]\n')
+        self.assertIn("money page /book/ (rulebook money_pages) is not in the build", " | ".join(self.site_fails(r, "page_speed")))
+        rb = S.load_rulebook(RB)
+        pages = {p.path: p for p in (S.Page.load(f, self.site) for f in self.site.rglob("*.html"))}
+        self.assertEqual(speed_pages(pages, rb), ["/", "/pricing/"])  # auto: home + money-kind pages, guides left out
+
+    def test_site_table_keeps_defaults_it_does_not_change(self):
+        rb = S.load_rulebook(ROOT / "rulebooks/site-revenueagent.toml")
+        self.assertEqual(rb["speed"]["min_performance"], 85)
+        self.assertEqual(rb["speed"]["max_lcp_ms"], 4000)
+        self.assertIn("GPTBot", rb["robots"]["ai_crawlers"])
+
+    # ---- page speed: Lighthouse
+    def lhr(self, perf, lcp=1800, cls=0.02, tbt=90):
+        return {"categories": {"performance": {"score": perf}},
+                "audits": {"largest-contentful-paint": {"numericValue": lcp}, "cumulative-layout-shift": {"numericValue": cls},
+                           "total-blocking-time": {"numericValue": tbt}}}
+
+    def test_no_chrome_is_error_not_fail(self):
+        from aqh import site_tech as T
+        with mock.patch.object(T, "find_chrome", return_value=None), mock.patch.object(T, "find_lighthouse", return_value=["lighthouse"]):
+            r = self.gate("[speed]\nlighthouse = true\n")
+        self.assertEqual(r["verdict"], "ERROR")
+        self.assertTrue(any(f["check"] == "page_speed_ran" and "Chrome not found" in f["why"] for f in r["findings"]))
+
+    def test_lighthouse_poor_scores_fail_and_good_scores_pass(self):
+        from aqh import site_tech as T
+        seen = []
+
+        def fake(url, cmd, chrome, form):
+            seen.append(url)
+            urllib.request.urlopen(url, timeout=5).read()  # the build really is served on localhost
+            return self.lhr(0.62, lcp=5200, cls=0.31) if url.endswith("/pricing/") else self.lhr(0.97)
+        import urllib.request
+        with mock.patch.object(T, "find_chrome", return_value="/bin/chrome"), mock.patch.object(T, "find_lighthouse", return_value=["lighthouse"]), \
+                mock.patch.object(T, "run_lighthouse", side_effect=fake):
+            r = self.gate("[speed]\nlighthouse = true\n")
+        self.assertEqual([u.split("/", 3)[-1] for u in seen], ["", "pricing/"])
+        txt = " | ".join(self.site_fails(r, "page_speed"))
+        self.assertIn("/pricing/ (mobile): performance 62 (min 80); LCP 5.2 s (max 4.0 s); CLS 0.31 (max 0.25)", txt)
+        self.assertNotIn("/ (mobile)", txt.replace("/pricing/ (mobile)", ""))
+        self.assertEqual(r["speed_log"]["pages"]["/"]["performance"], 97)
+        self.assertIn("## Page speed (Lighthouse, mobile)", S.report_md(r))
+
+    def test_lighthouse_runtime_error_is_error(self):
+        from aqh import site_tech as T
+        with mock.patch.object(T, "find_chrome", return_value="/bin/chrome"), mock.patch.object(T, "find_lighthouse", return_value=["lighthouse"]), \
+                mock.patch.object(T, "run_lighthouse", return_value={"runtimeError": {"message": "NO_FCP"}, "categories": {}}):
+            r = self.gate("[speed]\nlighthouse = true\n")
+        self.assertEqual(r["verdict"], "ERROR")
+        self.assertTrue(any("NO_FCP" in f["why"] for f in r["findings"] if f["check"] == "page_speed_ran"))
+
+    def test_lighthouse_command_runs_as_a_real_process(self):
+        """A stand-in `lighthouse` CLI: fetches the served page and writes a report where --output-path says."""
+        fake = self.tmp / "fake_lighthouse.py"
+        fake.write_text("import json, sys, urllib.request\n"
+                        "url = sys.argv[1]; out = [a.split('=', 1)[1] for a in sys.argv if a.startswith('--output-path=')][0]\n"
+                        "assert '--only-categories=performance' in sys.argv and '--output=json' in sys.argv\n"
+                        "urllib.request.urlopen(url, timeout=5).read()\n"
+                        "json.dump({'categories': {'performance': {'score': 0.5}}, 'audits': {}}, open(out, 'w'))\n")
+        with mock.patch.dict(os.environ, {"AQH_LIGHTHOUSE": f"{sys.executable} {fake}", "CHROME_PATH": sys.executable}):
+            r = self.gate('money_pages = ["/pricing/"]\n[speed]\nlighthouse = true\n')
+        self.assertEqual(r["speed_log"]["pages"], {"/": {"performance": 50, "lcp_ms": None, "cls": None, "tbt_ms": None},
+                                                   "/pricing/": {"performance": 50, "lcp_ms": None, "cls": None, "tbt_ms": None}})
+        self.assertEqual(len(self.site_fails(r, "page_speed")), 2)
+
+    def test_verify_catches_a_changed_robots_txt(self):
+        r = self.gate()
+        rec = self.tmp / "receipt.json"
+        rec.write_text(json.dumps({"verdict": r["verdict"], "pages": r["pages"], "site_files": r["site_files"]}))
+        self.assertTrue(S.verify(str(self.site), str(rec))[0])
+        self.write("robots.txt", "User-agent: *\nDisallow: /\n")
+        ok, probs = S.verify(str(self.site), str(rec))
+        self.assertFalse(ok)
+        self.assertIn("robots.txt: changed after the gate ran", probs)
+
+
 if __name__ == "__main__":
     unittest.main()

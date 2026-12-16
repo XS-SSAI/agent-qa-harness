@@ -12,6 +12,7 @@ aqh site check --dir dist --base-url https://SITE --rulebook rulebooks/site-SITE
 
 Fix every FAIL and rerun until the only problem left is `judges_required` (ERROR). That ERROR means
 "code checks clean, judges still to run".
+`page_speed_ran` (ERROR) means Lighthouse or Chrome is missing where the check ran: run it where both are installed.
 
 ### Design proof (rulebooks with `[design_proof] required = true`)
 
@@ -60,6 +61,24 @@ skills. Rules that need eyes on the rendered page (palette mood, card grids, col
 The report has a **Skills** table: called, code checks failed, judge items failed, used. A required skill with no
 checks written is an ERROR. To waive one check for a site, add `[skill_checks] waive = ["skill:<skill>:<check>"]`
 with the reason in a comment. Enabled today for `site-revenueagent.toml` only.
+
+### Sitemap, robots.txt and page speed (once per build, not page by page)
+`aqh/site_tech.py` runs these on the whole build; each FAIL is listed under **Site-wide fails** and fails the run.
+
+- **Sitemap**: `sitemap-index.xml` (or `sitemap.xml`) exists and parses, its child sitemaps are in the build, every URL
+  is absolute on the site's own host and is the page's canonical URL, no URL is noindex or missing from the build,
+  and every indexable page is listed. Pages that may stay out: `[sitemap] exclude`.
+- **robots.txt**: exists, has a `Sitemap:` line pointing at the build's sitemap, and does not block the whole site or
+  any indexable page for `*`, Googlebot, Bingbot or the AI crawlers in `[robots] ai_crawlers` (GPTBot, OAI-SearchBot,
+  ClaudeBot, Claude-SearchBot, PerplexityBot, Google-Extended and more). CITED needs AI crawlers on every page.
+- **Page speed** on the home page and the money pages (`money_pages` in the rulebook; empty = home plus up to 4
+  money-kind pages). Offline page weight always runs: first-load KB, JS, CSS, biggest image, render-blocking scripts.
+  Lighthouse (mobile) runs on the build served from localhost and fails a score under 80 or Google's "poor" band
+  (LCP over 4 s, CLS over 0.25, TBT over 600 ms). It needs Chrome (`CHROME_PATH`) and `lighthouse` on PATH
+  (or `AQH_LIGHTHOUSE="npx lighthouse"`); without them the run is ERROR `page_speed_ran`, never PASS.
+  Every limit is in `[speed]` and a site rulebook changes only the keys it sets.
+
+`aqh site verify` also checks that robots.txt and every sitemap*.xml are the files that passed.
 
 ## 2. Judges (on the owner's PC, where the judge keys are)
 
