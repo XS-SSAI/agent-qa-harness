@@ -575,6 +575,34 @@ def judge_presets(builder: str, n: int, explicit: list[str] | None = None) -> li
     return out
 
 
+def rubric_adjustments(rb: dict) -> tuple[list[dict], list[str]]:
+    """[[rubric_adjust]] entries from a site rulebook: an owner's decision that a rubric item does not apply
+    (not_applicable = true, optionally only on paths matching `paths`) or applies in reworded form (rule = "...").
+    Each needs `why` naming the owner's decision and its date; an entry without it is reported, never applied."""
+    ok, bad = [], []
+    for a in rb.get("rubric_adjust", []) or []:
+        if not isinstance(a, dict) or not a.get("id") or not str(a.get("why", "")).strip():
+            bad.append(str(a)[:120])
+        elif not a.get("not_applicable") and not str(a.get("rule", "")).strip():
+            bad.append(str(a)[:120])
+        else:
+            ok.append(a)
+    return ok, bad
+
+
+def adjusted_item(item: dict, pg: Page, rb: dict) -> dict | None:
+    """The rubric item as judges should see it on this page: None when the owner marked it not applicable here."""
+    for a in rubric_adjustments(rb)[0]:
+        if a["id"] != item["id"]:
+            continue
+        if a.get("paths") and not any(re.search(x, pg.path) for x in a["paths"]):
+            continue
+        if a.get("not_applicable"):
+            return None
+        return {**item, "rule": str(a["rule"]).strip()}
+    return item
+
+
 def run_judges(pages: list[Page], rubric: dict, rb: dict, n: int, explicit: list[str] | None = None) -> tuple[list[Finding], dict]:
     from concurrent.futures import ThreadPoolExecutor
     builder = rb.get("builder_model", "claude")
@@ -588,7 +616,8 @@ def run_judges(pages: list[Page], rubric: dict, rb: dict, n: int, explicit: list
         kind = page_kind(pg.path, rb)
         if kind in rb.get("judge_skip_kinds", ["skip", "legal"]):
             continue
-        items = [it for it in rubric["items"] if item_fits(it, pg, kind)]
+        items = [adjusted_item(it, pg, rb) for it in rubric["items"] if item_fits(it, pg, kind)]
+        items = [it for it in items if it is not None]
         if not items:
             continue
         votes: dict[str, list[tuple[bool, str]]] = {it["id"]: [] for it in items}
@@ -702,6 +731,12 @@ def run_site(site_dir: str, base_url: str = "", rulebook: str | None = None, rub
             rub["items"] = list(rub["items"]) + skill_judge_items(rb)
             jf, judge_log = run_judges(list(pages.values()), rub, rb, judges, judge_presets_list)
             findings += jf
+    adj, bad_adj = rubric_adjustments(rb)
+    for a in adj:
+        what = "not applicable" + (f" on {', '.join(a['paths'])}" if a.get("paths") else "") if a.get("not_applicable") else f"reworded to: {str(a['rule']).strip()[:120]}"
+        findings.append(Finding("rubric_adjust", "NOTE", "(site)", 1, a["id"], f"{a['id']} {what}. Why: {str(a['why']).strip()[:200]}"))
+    for b in bad_adj:
+        findings.append(Finding("rubric_adjust", "ERROR", "(site)", 1, b, "rubric_adjust entry needs an id, a why (owner's decision and date) and either not_applicable = true or a rule"))
     need = int(rb.get("judges_required", 0))
     if judges < need:
         findings.append(Finding("judges_required", "ERROR", "(site)", 1, "",
