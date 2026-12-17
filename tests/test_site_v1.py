@@ -196,6 +196,15 @@ class RubricVoting(unittest.TestCase):
         finally:
             shutil.rmtree(tmp)
 
+    def test_revenueagent_proof_waiver(self):
+        # César, 17 Dec 2026: proof rules waived until real clients exist; other rules stay judged.
+        rb = S.load_rulebook(Path(__file__).resolve().parents[1] / "rulebooks" / "site-revenueagent.toml")
+        ok, bad = S.rubric_adjustments(rb)
+        self.assertEqual(bad, [])
+        waived = {a["id"] for a in ok if a.get("not_applicable")}
+        self.assertEqual(waived, {"CITED-T2", "GAP-01"})
+        self.assertTrue(all("17 Dec 2026" in a["why"] for a in ok))
+
     def test_openrouter_presets_one_per_family(self):
         got = S.judge_presets("claude", 3, ["or:anthropic/claude-haiku-4.5", "mimo", "or:xiaomi/mimo-v2.6-pro",
                                             "or:deepseek/deepseek-v4-flash", "or:google/gemini-2.5-flash-lite"])

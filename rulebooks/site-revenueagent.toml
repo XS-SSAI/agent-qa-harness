@@ -30,3 +30,18 @@ require_skill_events = true
 required_skills = ["premium-site-design-standard", "anti-slop-frontend-design", "frontend-design", "21st-dev-components",
                    "ui-ux-pro-max", "impeccable", "design-taste-frontend", "landing-page-conversion-simplification",
                    "ux-readability-and-page-length"]
+
+# WAIVER: proof rules (switch back on when RevenueAgent has real clients).
+# Owner's decision, César on a voice call, 17 Dec 2026 16:50 Madrid, relayed by his main channel:
+# "there's no proof because there are no clients ... we're going to be starting with Google Ads ... it's okay. So just waive it."
+# The site must not invent proof to pass these; delete both entries below once a real client result, review or own data exists.
+# Still judged: PB-04 (first-hand test or observation in guides), GAP-15 (brand + job + a number), SK-LP-02 (no invented trust signals).
+[[rubric_adjust]]
+id = "CITED-T2"
+not_applicable = true
+why = "WAIVER until real clients exist. César, voice call 17 Dec 2026: no proof because there are no clients yet; 'just waive it'."
+
+[[rubric_adjust]]
+id = "GAP-01"
+not_applicable = true
+why = "WAIVER until real clients exist. César, voice call 17 Dec 2026: no case study, review or own data yet; 'just waive it'."
