@@ -172,6 +172,39 @@ class RubricVoting(unittest.TestCase):
         finally:
             shutil.rmtree(tmp)
 
+    def test_rubric_adjust_owner_decisions(self):
+        tmp = Path(tempfile.mkdtemp())
+        try:
+            (tmp / "guides/cost").mkdir(parents=True)
+            (tmp / "guides/cost/index.html").write_text("<html><body><h1>Cost</h1><p>" + "word " * 300 + "</p></body></html>")
+            (tmp / "guides/other").mkdir(parents=True)
+            (tmp / "guides/other/index.html").write_text("<html><body><h1>Other</h1><p>" + "word " * 300 + "</p></body></html>")
+            cost, other = S.Page.load(tmp / "guides/cost/index.html", tmp), S.Page.load(tmp / "guides/other/index.html", tmp)
+            item = {"id": "X-1", "rule": "States a price range."}
+            rb = {"rubric_adjust": [
+                {"id": "X-1", "not_applicable": True, "paths": ["^/guides/cost/"], "why": "owner: no public prices (16 Dec 2026)"},
+                {"id": "X-2", "rule": "Has pros and cons.", "why": "owner: no pricing table (16 Dec 2026)"},
+                {"id": "X-3", "not_applicable": True},
+            ]}
+            self.assertIsNone(S.adjusted_item(item, cost, rb))
+            self.assertEqual(S.adjusted_item(item, other, rb), item)
+            self.assertEqual(S.adjusted_item({"id": "X-2", "rule": "Pricing table and pros and cons."}, other, rb)["rule"], "Has pros and cons.")
+            ok, bad = S.rubric_adjustments(rb)
+            self.assertEqual([a["id"] for a in ok], ["X-1", "X-2"])
+            self.assertEqual(len(bad), 1)  # no why: reported, never applied
+            self.assertEqual(S.adjusted_item({"id": "X-3", "rule": "r"}, other, rb)["id"], "X-3")
+        finally:
+            shutil.rmtree(tmp)
+
+    def test_revenueagent_proof_waiver(self):
+        # César, 17 Dec 2026: proof rules waived until real clients exist; other rules stay judged.
+        rb = S.load_rulebook(Path(__file__).resolve().parents[1] / "rulebooks" / "site-revenueagent.toml")
+        ok, bad = S.rubric_adjustments(rb)
+        self.assertEqual(bad, [])
+        waived = {a["id"] for a in ok if a.get("not_applicable")}
+        self.assertEqual(waived, {"CITED-T2", "GAP-01"})
+        self.assertTrue(all("17 Dec 2026" in a["why"] for a in ok))
+
     def test_openrouter_presets_one_per_family(self):
         got = S.judge_presets("claude", 3, ["or:anthropic/claude-haiku-4.5", "mimo", "or:xiaomi/mimo-v2.6-pro",
                                             "or:deepseek/deepseek-v4-flash", "or:google/gemini-2.5-flash-lite"])
