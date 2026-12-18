@@ -2,6 +2,12 @@
 
 ## Unreleased: site gate v1 (`aqh site`)
 
+SPF from published DNS (18 Dec): the forms and mail check failed revenueagent.co for two SPF records, but those were
+entries in Spaceship's record list, which Spaceship merges into one published record. A registrar dump with several SPF
+entries now triggers a live public DNS lookup and the published answer decides; without one the result is ERROR, not
+FAIL. Published records with two SPF entries still FAIL. Tests: Spaceship merge case and its edges in
+tests/test_contact_check.py.
+
 Forms and mail check (18 Dec, after a site went live with no test that its forms and mailboxes work): new
 aqh/contact_check.py runs in every `aqh site check`: form endpoints and fields, mailto/tel/sms/WhatsApp links, mail DNS
 (MX, SPF count, DMARC, DKIM) via `--net` or `--dns-records`, and an opt-in live TEST submission per form endpoint

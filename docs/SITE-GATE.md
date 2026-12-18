@@ -76,7 +76,11 @@ A site can pass every other check and still lose every lead. This part checks ev
   `mail_domains`, the site's own domain) has MX, exactly one SPF record and no `+all`, one DMARC record, and a DKIM
   key at `dkim_selectors` (or a common selector; NOTE if none and none listed). Missing = FAIL; lookup failure = ERROR.
   `--dns-records` takes a registrar dump (`{"domain", "items": [...]}`, e.g. Spaceship `dns_records_get`) or
-  `{"name": {"TYPE": [values]}}`, for machines that can't reach DNS.
+  `{"name": {"TYPE": [values]}}`, for machines that can't reach DNS. A registrar dump is the registrar's record
+  list, not what resolvers see: Spaceship merges several SPF entries into one published record. So when a dump lists
+  more than one SPF entry, the gate asks public DNS for the published TXT and judges that (one published record =
+  PASS with a note; two or more published = FAIL; no live answer = ERROR, never FAIL). The `{"name": {...}}` form is
+  taken as published records, so two SPF entries there still FAIL.
 - `form_live` (`--test-forms [URL]`, default `--base-url`): one submission per endpoint, every text field
   "TEST aqh gate <token> - please ignore", honeypots left empty, email set to `test_email`. PASS = 2xx that lands on a
   `success_paths` page or says the message was received. 4xx/5xx, blank or error page = FAIL; unreachable = ERROR.
