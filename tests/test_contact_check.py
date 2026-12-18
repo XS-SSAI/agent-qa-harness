@@ -165,16 +165,56 @@ class MailDNS(Base):
         del rec["mail._domainkey.good.co"]
         self.assertIn("DKIM", self.fails(self.run_(self.rb(), rec), "mail_dns")[0]["why"])
 
-    def test_registrar_dump_format(self):
-        dump = {"domain": "good.co", "items": [
-            {"type": "MX", "name": "@", "exchange": "mx1.mail.test", "preference": 0},
-            {"type": "TXT", "name": "@", "value": "v=spf1 include:x ~all"},
-            {"type": "TXT", "name": "@", "value": "v=spf1 include:y ~all"},
-            {"type": "TXT", "name": "_dmarc", "value": "v=DMARC1; p=none"},
-            {"type": "TXT", "name": "mail._domainkey", "value": "v=DKIM1; p=MIIB"}]}
-        fails = self.fails(self.run_(self.rb(), dump), "mail_dns")
+    SPACESHIP_DUMP = {"domain": "good.co", "items": [
+        {"type": "MX", "name": "@", "exchange": "mx1.mail.test", "preference": 0},
+        {"type": "TXT", "name": "@", "value": "v=spf1 include:spf.spacemail.com ~all"},
+        {"type": "TXT", "name": "@", "value": "v=spf1 include:spf.shared.spaceship.host ~all"},
+        {"type": "TXT", "name": "_dmarc", "value": "v=DMARC1; p=none"},
+        {"type": "TXT", "name": "mail._domainkey", "value": "v=DKIM1; p=MIIB"}]}
+
+    def with_live(self, answer):
+        """Replace the public DNS lookup: answer is a list of TXT values, or an exception to raise."""
+        from aqh import contact_check as C
+        orig = C.Resolver.live
+        calls = []
+
+        def fake(self_, name, typ):
+            calls.append((name, typ))
+            if isinstance(answer, Exception):
+                raise answer
+            return list(answer)
+        C.Resolver.live = fake
+        self.addCleanup(setattr, C.Resolver, "live", orig)
+        return calls
+
+    def test_spaceship_merge_case_passes(self):
+        # Spaceship lists two SPF entries but publishes one merged record (support, 18 Dec 2026).
+        calls = self.with_live(["v=spf1 include:spf.shared.spaceship.host include:spf.spacemail.com ~all"])
+        r = self.run_(self.rb(), self.SPACESHIP_DUMP)
+        self.assertFalse(self.fails(r, "mail_dns") + self.errors(r, "mail_dns"))
+        self.assertIn(("good.co", "TXT"), calls)
+        self.assertTrue([f for f in r["findings"] if f["check"] == "mail_dns" and f["status"] == "NOTE" and "merged" in f["why"]])
+
+    def test_zone_list_with_two_published_spf_still_fails(self):
+        self.with_live(["v=spf1 include:a ~all", "v=spf1 include:b ~all", "google-site-verification=x"])
+        fails = self.fails(self.run_(self.rb(), self.SPACESHIP_DUMP), "mail_dns")
         self.assertEqual(len(fails), 1)
-        self.assertIn("SPF", fails[0]["why"])
+        self.assertIn("publishes 2 SPF records", fails[0]["why"])
+
+    def test_zone_list_without_live_dns_is_error_not_fail(self):
+        from aqh import contact_check as C
+        self.with_live(C.DNSUnavailable("blocked"))
+        r = self.run_(self.rb(), self.SPACESHIP_DUMP)
+        self.assertFalse(self.fails(r, "mail_dns"))
+        self.assertIn("live public DNS lookup", self.errors(r, "mail_dns")[0]["why"])
+
+    def test_zone_list_with_one_spf_needs_no_live_lookup(self):
+        calls = self.with_live(RuntimeError("must not be called"))
+        dump = json.loads(json.dumps(self.SPACESHIP_DUMP))
+        del dump["items"][2]
+        r = self.run_(self.rb(), dump)
+        self.assertFalse(self.fails(r, "mail_dns") + self.errors(r, "mail_dns"))
+        self.assertEqual(calls, [])
 
     def test_mailbox_and_site_domain_are_checked(self):
         rb = self.site("<p>Hi</p>", contact='mailboxes = ["cesar@good.co"]\n')

@@ -206,9 +206,11 @@ class DNSUnavailable(Exception):
 def load_records(file: str) -> dict:
     """Records snapshot: {"domain": {"MX": [...], "TXT": {"name": [...]}}} or a registrar dump
     ({"domain": "x.co", "items": [{"type": "TXT", "name": "@", "value": ...}, ...]}), or a list of those.
-    Returns {fqdn: {TYPE: [values]}}."""
+    Returns {fqdn: {TYPE: [values]}}. A registrar dump is the registrar's record list, not what resolvers see:
+    some registrars (Spaceship) merge several SPF entries into one published TXT, so names from a dump are marked
+    in out["__zone__"] and their SPF is judged from a live lookup (see check_dns)."""
     data = json.loads(Path(file).read_text(encoding="utf-8"))
-    out: dict[str, dict[str, list]] = {}
+    out: dict = {"__zone__": set()}
 
     def put(fqdn, typ, val):
         out.setdefault(fqdn.lower().rstrip("."), {}).setdefault(typ.upper(), []).append(val)
@@ -216,6 +218,7 @@ def load_records(file: str) -> dict:
     for block in (data if isinstance(data, list) else [data]):
         if "items" in block and "domain" in block:
             dom = block["domain"].lower()
+            out["__zone__"].add(dom)
             for it in block["items"]:
                 name = it.get("name", "@")
                 fq = dom if name in ("@", "") else f"{name}.{dom}"
@@ -235,14 +238,24 @@ class Resolver:
 
     def __init__(self, records_file: str | None = None, doh: list[str] | None = None, timeout: int = 10):
         self.snap = load_records(records_file) if records_file else None
+        self.zone = self.snap.pop("__zone__", set()) if self.snap is not None else set()
         self.doh = doh or ["https://cloudflare-dns.com/dns-query", "https://dns.google/resolve"]
         self.timeout = timeout
         self.source = "records file" if self.snap is not None else ""
+
+    def is_zone_list(self, domain: str) -> bool:
+        """True when this domain's records came from a registrar's record list, not a published-DNS answer."""
+        return domain.lower().rstrip(".") in self.zone
 
     def lookup(self, name: str, typ: str) -> list[str]:
         name = name.lower().rstrip(".")
         if self.snap is not None:
             return list(self.snap.get(name, {}).get(typ.upper(), []))
+        return self.live(name, typ)
+
+    def live(self, name: str, typ: str) -> list[str]:
+        """Public DNS answer (DNS over HTTPS, then dig), whatever the snapshot says."""
+        name = name.lower().rstrip(".")
         errs = []
         for base in self.doh:
             try:
@@ -250,7 +263,8 @@ class Resolver:
                 req = urllib.request.Request(q, headers={"Accept": "application/dns-json", "User-Agent": "aqh site gate"})
                 with urllib.request.urlopen(req, timeout=self.timeout) as r:
                     d = json.loads(r.read().decode())
-                self.source = self.source or urlparse(base).netloc
+                if not self.source:
+                    self.source = urlparse(base).netloc
                 if d.get("Status") not in (0, 3):
                     raise DNSUnavailable(f"{name} {typ}: resolver status {d.get('Status')}")
                 code = {"MX": 15, "TXT": 16}.get(typ.upper())
@@ -315,11 +329,28 @@ def check_dns(domains: dict[str, list[str]], rb: dict, resolver: Resolver, Findi
                 continue  # the provider runs SPF/DKIM/DMARC; only MX matters here
             txt = resolver.lookup(dom, "TXT")
             spf = [t for t in txt if t.lower().startswith("v=spf1")]
-            if not spf:
+            if resolver.is_zone_list(dom) and len(spf) > 1:
+                # The registrar's list shows several SPF entries; the registrar may publish them merged. Only the
+                # published answer counts, so ask public DNS. No answer = ERROR, never FAIL.
+                listed = len(spf)
+                try:
+                    spf = [t for t in resolver.live(dom, "TXT") if t.lower().startswith("v=spf1")]
+                except DNSUnavailable as e:
+                    F.append(Finding("mail_dns", "ERROR", "(site)", 1, " | ".join(spf)[:110],
+                                     f"{dom}: the registrar's record list shows {listed} SPF entries, which some registrars "
+                                     f"(Spaceship) merge into one when publishing; a live public DNS lookup is needed to judge SPF ({e})", "dns"))
+                    spf = None
+                else:
+                    if len(spf) == 1:
+                        F.append(Finding("mail_dns", "NOTE", "(site)", 1, spf[0][:110],
+                                         f"{dom}: the registrar lists {listed} SPF entries but publishes one merged record", "dns"))
+            if spf is None:
+                pass
+            elif not spf:
                 F.append(Finding("mail_dns", "FAIL", "(site)", 1, dom, f"{dom} has no SPF record; replies and form mail from it land in spam", "dns"))
             elif len(spf) > 1:
                 F.append(Finding("mail_dns", "FAIL", "(site)", 1, " | ".join(spf)[:110],
-                                 f"{dom} has {len(spf)} SPF records; receivers treat that as a broken SPF (RFC 7208 permerror). Merge them into one", "dns"))
+                                 f"{dom} publishes {len(spf)} SPF records; receivers treat that as a broken SPF (RFC 7208 permerror). Merge them into one", "dns"))
             elif re.search(r"(^|\s)\+?all\b", spf[0]) and not re.search(r"[~?-]all\b", spf[0]):
                 F.append(Finding("mail_dns", "FAIL", "(site)", 1, spf[0][:110], f"{dom} SPF ends in +all, so anyone can send as {dom}", "dns"))
             dmarc = [t for t in resolver.lookup("_dmarc." + dom, "TXT") if t.lower().startswith("v=dmarc1")]
