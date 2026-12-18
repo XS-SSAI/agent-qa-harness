@@ -38,6 +38,7 @@ except ModuleNotFoundError:  # pragma: no cover
     tomllib = None
 
 from .qa.gate import HIDDEN_UNICODE, SECRET
+from .contact_check import run_contact
 from .design_proof import check_design_proof
 from .skill_checks import run_skill_checks, judge_items as skill_judge_items, summarize as skill_summary
 
@@ -670,7 +671,8 @@ def page_verdicts(pages: list[Page], findings: list[Finding]) -> dict[str, str]:
 
 def run_site(site_dir: str, base_url: str = "", rulebook: str | None = None, rubric: str | None = None, judges: int = 0,
              net: bool = False, src: str | None = None, builder_session: str = "", checker_session: str = "",
-             only: list[str] | None = None, judge_presets_list: list[str] | None = None) -> dict:
+             only: list[str] | None = None, judge_presets_list: list[str] | None = None,
+             dns_records: str | None = None, test_forms: str | None = None) -> dict:
     d = Path(site_dir).resolve()
     rb = load_rulebook(rulebook)
     files = sorted(p for p in d.rglob("*.html") if "node_modules" not in p.parts)
@@ -696,6 +698,8 @@ def run_site(site_dir: str, base_url: str = "", rulebook: str | None = None, rub
     findings += run_skill_checks(pages, d, src, rb, Finding, page_kind)
     if net:
         findings += check_external(ctx.get("__external__", {}))
+    cf, contact = run_contact(pages, rb, base_url, d, Finding, _heading, net, dns_records, test_forms)
+    findings += cf
     judge_log = {}
     if judges:
         if not rubric or not Path(rubric).is_file():
@@ -721,6 +725,7 @@ def run_site(site_dir: str, base_url: str = "", rulebook: str | None = None, rub
         "pages": {p: {"verdict": v, "sha256": pages[p].sha256} for p, v in verdicts.items()},
         "findings": [asdict(f) for f in findings], "judge_log": judge_log,
         "skills": skill_summary(findings, rb, src, bool(judges)),
+        "contact": contact,
     }
 
 
@@ -738,6 +743,18 @@ def report_md(r: dict, title: str = "Site gate") -> str:
     site_fail = [f for f in fs if f.page == "(site)" and f.status == "FAIL"]
     if site_fail:
         out += ["## Site-wide fails", ""] + [f"- {f.check}: {f.why}" for f in site_fail] + [""]
+    ct = r.get("contact") or {}
+    if ct:
+        out += ["## Forms and mail", "",
+                f"- Form endpoints: {', '.join(ct.get('endpoints', [])) or 'none'}",
+                f"- Mail domains: {', '.join(ct.get('mail_domains', {})) or 'none'}; DNS "
+                + (f"checked ({ct.get('dns_source', '')})" if ct.get("dns_checked") else "not checked"),
+                f"- Live form test: " + (f"ran against {ct.get('live_base')}" if ct.get("live_tested") else "not run")]
+        for s in ct.get("submissions", []):
+            out.append(f"  - {s['status']} {s['method'].upper()} {s['endpoint']} token {s['token']}: {s['why']}"
+                       + (" (confirm the notification with this token arrived in the inbox)" if s["status"] == "PASS" else ""))
+        out += [f"- note, {f.check}: {f.why}" for f in fs if f.status == "NOTE" and f.check == "mail_dns"]
+        out.append("")
     if r.get("skills"):
         out += ["## Skills (used = transcript event + every check for that skill passed)", "",
                 "| Skill | Called | Code checks failed | Judge items failed | Used |", "|---|---|---|---|---|"]
@@ -859,6 +876,8 @@ def main(argv=None) -> int:
     c.add_argument("--only", help="comma-separated site paths to check")
     c.add_argument("--builder-session", default=os.environ.get("AQH_BUILDER_SESSION", ""))
     c.add_argument("--checker-session", default=os.environ.get("AQH_CHECKER_SESSION", ""))
+    c.add_argument("--dns-records", help="mail DNS snapshot JSON (registrar dump or {domain: {TYPE: [..]}}) instead of live lookups")
+    c.add_argument("--test-forms", nargs="?", const="__base__", help="submit one TEST entry per form endpoint at this URL (default --base-url)")
     c.add_argument("--out", help="results folder (default results/site-<time>)")
     c.add_argument("--title", default="Site gate")
     fe = sub.add_parser("fetch", help="mirror a live site's HTML pages into a folder (read-only)")
@@ -881,7 +900,8 @@ def main(argv=None) -> int:
         return 2
     r = run_site(a.dir, a.base_url, a.rulebook, a.rubric, a.judges, a.net, a.src, a.builder_session, a.checker_session,
                  [x.strip() for x in a.only.split(",")] if a.only else None,
-                 [x.strip() for x in a.judge_presets.split(",")] if a.judge_presets else None)
+                 [x.strip() for x in a.judge_presets.split(",")] if a.judge_presets else None,
+                 a.dns_records, (a.base_url if a.test_forms == "__base__" else a.test_forms))
     out = Path(a.out or f"results/site-{time.strftime('%Y%m%d-%H%M%S')}")
     out.mkdir(parents=True, exist_ok=True)
     (out / "report.json").write_text(json.dumps(r, indent=1, ensure_ascii=False), encoding="utf-8")

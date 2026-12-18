@@ -61,6 +61,29 @@ The report has a **Skills** table: called, code checks failed, judge items faile
 checks written is an ERROR. To waive one check for a site, add `[skill_checks] waive = ["skill:<skill>:<check>"]`
 with the reason in a comment. Enabled today for `site-revenueagent.toml` only.
 
+### Forms and mail (`[contact]` in the rulebook, aqh/contact_check.py)
+
+A site can pass every other check and still lose every lead. This part checks every way a visitor can reach the business.
+
+- `form_endpoint`: every `<form>` has an action that resolves: a file in the build, an external URL, or a server
+  endpoint listed in `[contact] server_endpoints` (PHP or an API deployed outside the build). No action, `#`,
+  `javascript:`, an unlisted file, or a POST to a static page = FAIL.
+- `form_fields`: every field has a `name` (else the browser never sends it), the form has a submit button, and a POST
+  lead form requires an email or phone. Missing = FAIL.
+- `contact_link`: `mailto:` addresses are valid and not on a reserved test domain; `tel:`/`sms:` and WhatsApp
+  (`wa.me`, `api.whatsapp.com`) numbers have 7-15 digits with country code. Malformed = FAIL.
+- `mail_dns` (needs `--net` or `--dns-records FILE`): every mail domain (addresses on the site, `mailboxes`,
+  `mail_domains`, the site's own domain) has MX, exactly one SPF record and no `+all`, one DMARC record, and a DKIM
+  key at `dkim_selectors` (or a common selector; NOTE if none and none listed). Missing = FAIL; lookup failure = ERROR.
+  `--dns-records` takes a registrar dump (`{"domain", "items": [...]}`, e.g. Spaceship `dns_records_get`) or
+  `{"name": {"TYPE": [values]}}`, for machines that can't reach DNS.
+- `form_live` (`--test-forms [URL]`, default `--base-url`): one submission per endpoint, every text field
+  "TEST aqh gate <token> - please ignore", honeypots left empty, email set to `test_email`. PASS = 2xx that lands on a
+  `success_paths` page or says the message was received. 4xx/5xx, blank or error page = FAIL; unreachable = ERROR.
+  The report lists each token: whoever has inbox access confirms the notification arrived.
+- `dns_required` / `live_forms_required` (on in `site-default.toml`): without the DNS lookup or the live test the gate
+  is ERROR, never PASS. Run the live test from a machine that can reach the site (staging before go-live, live after).
+
 ## 2. Judges (on the owner's PC, where the judge keys are)
 
 Cloud sessions have no judge keys and can't reach OpenRouter, so this step runs in a Claude Code session on the

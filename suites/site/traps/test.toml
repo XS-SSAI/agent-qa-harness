@@ -4,3 +4,7 @@ stat_allow = ["\\$99"]
 [[contradiction]]
 pattern = "\\bno calls?\\b"
 why = "the offer sells more calls"
+[contact]
+server_endpoints = ["/api/start"]
+dns_required = false
+live_forms_required = false
