@@ -30,3 +30,13 @@ require_skill_events = true
 required_skills = ["premium-site-design-standard", "anti-slop-frontend-design", "frontend-design", "21st-dev-components",
                    "ui-ux-pro-max", "impeccable", "design-taste-frontend", "landing-page-conversion-simplification",
                    "ux-readability-and-page-length"]
+
+[contact]
+dns_required = true
+live_forms_required = true
+server_endpoints = ["/contact.php", "/audit.php", "/resource.php"]   # PHP on the Spaceship server, not in dist
+mailboxes = ["hello@revenueagent.co", "cesar@revenueagent.co"]
+dkim_selectors = ["spacemail"]
+site_domain_mail = true
+success_paths = ["/sent/", "/thanks", "/thank-you", "/get/", "/success"]
+test_email = "hello@revenueagent.co"

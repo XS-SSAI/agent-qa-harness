@@ -2,6 +2,13 @@
 
 ## Unreleased: site gate v1 (`aqh site`)
 
+Forms and mail check (18 Dec, after a site went live with no test that its forms and mailboxes work): new
+aqh/contact_check.py runs in every `aqh site check`: form endpoints and fields, mailto/tel/sms/WhatsApp links, mail DNS
+(MX, SPF count, DMARC, DKIM) via `--net` or `--dns-records`, and an opt-in live TEST submission per form endpoint
+(`--test-forms`). `site-default.toml` requires the DNS and live steps (ERROR until run); `site-revenueagent.toml` lists
+its PHP endpoints, mailboxes and DKIM selector. Fixtures: the clean trap's mailto moved off `.test`, the skills-clean
+form got an action. Tests: tests/test_contact_check.py.
+
 False positives fixed (16 Dec, found on privacitas.com): the `font:` shorthand read the weight ("500") as the start of
 the family, so 2 fonts counted as 52; a web address with `/home/` in its path (garanteprivacy.it/home/docweb/...)
 counted as a local file path; "your company" in normal copy counted as demo content (now only the title-cased label

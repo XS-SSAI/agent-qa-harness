@@ -30,3 +30,17 @@ legal = ["^/(privacy|terms|refunds)/"]
 skip = ["^/404", "/sent/$"]
 # Pages about one city or area. Only these get the city-swap test (GAP-12). Empty match = site has none.
 location = ["^/(locations?|areas?|cities|service-areas?)/", "-in-[a-z0-9-]+/?$"]
+
+# Forms and mailbox check (aqh/contact_check.py). A lead that never arrives is the costliest fail a site can have.
+# dns_required / live_forms_required: the gate is ERROR (never PASS) until mail DNS was looked up (--net or
+# --dns-records) and every form endpoint got one TEST submission (--test-forms on the live or staging URL).
+[contact]
+dns_required = true
+live_forms_required = true
+server_endpoints = []     # form targets deployed outside the build, e.g. "/contact.php"
+mail_domains = []
+mailboxes = []            # addresses that must receive mail even if the site doesn't show them
+dkim_selectors = []       # e.g. ["spacemail"]; empty = probe common selectors (NOTE if none)
+site_domain_mail = true   # the site's own domain must take mail
+success_paths = ["/sent/", "/thanks", "/thank-you", "/get/", "/success"]
+test_email = ""           # inbox that receives the TEST submissions; empty = an example.org address
