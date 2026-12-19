@@ -1,8 +1,8 @@
 # revenueagent.co (RevenueAgent, $99/month Google Business Profile service, run by 42TSM LLC).
 extends = "site-default.toml"
 builder_model = "claude"
-# The price, plan length and refund window are the offer itself, not stats needing a source.
-stat_allow = ["\\$99", "14[- ]day", "per month", "/month", "1 business day"]
+# The price, plan length, refund window and the 90-day guarantee terms (15 new reviews, 25% more calls, $59 offer) are the offer itself, not stats needing a source.
+stat_allow = ["\\$99", "\\$59", "25%", "90[- ]day", "15 new", "14[- ]day", "per month", "/month", "1 business day"]
 fake_names = ["Example Plumbing", "Joe the Plumber", "Acme"]
 
 [[contradiction]]
